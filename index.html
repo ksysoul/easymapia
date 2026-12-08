@@ -133,6 +133,45 @@
       padding: 0 14px;
     }
 
+    /* 방장 상단 탭 바 */
+    .host-tab-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .room-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .room-manage-item {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .room-manage-meta {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
     .game-layout {
       display: grid;
       grid-template-columns: 325px minmax(0, 1fr);
@@ -206,7 +245,6 @@
 
     .win-box.mafia-win { border-left-color: var(--danger); }
 
-    /* 실시간 역할별 생존 숫자 바 */
     .alive-roles-bar {
       display: flex;
       flex-wrap: wrap;
@@ -226,7 +264,6 @@
 
     .alive-role-pill b { color: var(--primary); font-size: 0.95rem; }
 
-    /* 상단 큰 활동 안내 멘트 */
     .activity-hero-banner {
       background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
       border: 2px solid var(--primary);
@@ -418,7 +455,6 @@
     .badge-civ { background: #e0f2fe; color: #075985; border-color: #38bdf8; }
     .badge-speak { background: #dcfce7; color: #166534; border-color: #22c55e; }
 
-    /* 밤 작전·정체은폐 신호 10칸 그리드 */
     .night-signals-box {
       background: var(--bg-sub);
       border: 1px solid var(--border);
@@ -458,7 +494,6 @@
       overflow-y: auto;
     }
 
-    /* 마지막 멘트 & 본인 재투표 박스 */
     .final-defense-box {
       background: #fef2f2;
       border: 2px solid var(--danger);
@@ -541,7 +576,6 @@
     body.night-theme .chat-msg.system { background: #1e3a8a; color: #e0f2fe; }
     .msg-del-btn { padding: 2px 6px; font-size: 0.72rem; border-radius: 6px; flex-shrink: 0; }
 
-    /* 예시 문구 틀 & 5개씩 개별 드롭다운 */
     .phrase-wrapper {
       background: var(--bg-sub);
       border: 1px solid var(--border);
@@ -689,6 +723,30 @@
 
   <div class="container">
 
+    <!-- 방장 전용 탭 바 (방 화면 진입 시 표시) -->
+    <div id="hostTabBar" class="host-tab-bar hidden">
+      <button type="button" id="tabBtnGame" class="tab-btn active" onclick="switchHostTab('game')">🎮 게임 진행</button>
+      <button type="button" id="tabBtnRooms" class="tab-btn" onclick="switchHostTab('rooms')">🗂️ 방 확인 (단발 조회)</button>
+    </div>
+
+    <!-- 방장 전용: 만들어진 방 확인 & 삭제 탭 -->
+    <section id="hostRoomsTabView" class="card hidden">
+      <div class="card-title">
+        <span>🗂️ 만들어진 방 확인 (묵은 방 관리)</span>
+        <div class="row" style="gap:6px;">
+          <select id="staleHoursSelect" onchange="renderRoomsManageList()">
+            <option value="24">24시간 이상 경과</option>
+            <option value="48" selected>48시간 이상 경과</option>
+            <option value="168">7일 이상 경과</option>
+          </select>
+          <button type="button" class="btn-sm btn-primary" onclick="fetchRoomsOnce()">🔄 단발 새로고침</button>
+          <button type="button" class="btn-sm btn-danger" onclick="deleteStaleRoomsBatch()">🧹 기준 경과 방 일괄 삭제</button>
+        </div>
+      </div>
+      <div id="roomsFetchStatus" class="text-sm">탭을 열거나 [단발 새로고침]을 누르면 현재 방 목록을 한 번만 불러옵니다. (실시간 구독 없음)</div>
+      <div id="roomsManageList" class="room-manage-list"></div>
+    </section>
+
     <!-- 첫 화면 -->
     <div id="viewLanding">
       <div id="studentJoinCard" class="card hidden">
@@ -763,7 +821,6 @@
 
       <!-- 오른쪽 본문 -->
       <main>
-        <!-- 실시간 역할별 생존 숫자 현황 -->
         <section id="aliveRolesBar" class="alive-roles-bar hidden">
           <div class="alive-role-pill">🕶️ 마피아: <b id="aliveMafia">0</b>명</div>
           <div class="alive-role-pill">🧑 시민: <b id="aliveCitizen">0</b>명</div>
@@ -773,7 +830,6 @@
           <div class="alive-role-pill">🕵️ 스파이: <b id="aliveSpy">0</b>명</div>
         </section>
 
-        <!-- 상단 큰 활동 안내 -->
         <section id="activityHeroBanner" class="activity-hero-banner">
           <div id="heroKicker" class="activity-hero-kicker">📢 현재 진행 활동</div>
           <div id="heroMainTitle" class="activity-hero-main">대기실에서 친구들을 기다리는 중이에요</div>
@@ -781,7 +837,6 @@
           <div id="heroWinRuleText" class="activity-hero-rule">⏱️ 타이머 종료 시 목표 검거 비율(100%)에 맞춰 승패가 자동 정해집니다.</div>
         </section>
 
-        <!-- 투표 시간 안내 -->
         <div id="voteBlinkBanner" class="vote-blink-banner hidden">
           🗳️ 지금 투표 시간입니다! 자리에서 의심되는 친구를 눌러 [선택 확정]해 주세요!
         </div>
@@ -812,7 +867,6 @@
           </div>
         </div>
 
-        <!-- 최다 득표자 마지막 멘트 & 본인 재투표 영역 -->
         <div id="finalDefenseBox" class="final-defense-box hidden">
           <div style="font-size:1.05rem; font-weight:900;">
             🎤 최다 득표자 [<span id="topVotedName"></span>]님의 마지막 멘트 시간!
@@ -828,7 +882,6 @@
           <div id="lastWordDisplay" class="mt-2" style="font-weight:800;"></div>
         </div>
 
-        <!-- 방장 대기실 -->
         <div id="hostLobbyBox" class="card hidden">
           <div class="card-title">🔗 학생 초대 링크 & QR</div>
           <div class="row" style="gap:6px;">
@@ -909,7 +962,6 @@
           </div>
         </div>
 
-        <!-- 자리판 (6x5 기본 + 오름차순/내림차순 정렬) -->
         <div class="card">
           <div class="card-title">
             <span>🏫 자리판 (6×5 기본)</span>
@@ -936,7 +988,6 @@
             </div>
           </div>
 
-          <!-- 밤 신호 10칸 (마피아: 동료 공유 / 시민·기타: 정체은폐용 동일 10칸·매 밤 랜덤 추출) -->
           <div id="nightSignalsBox" class="night-signals-box hidden">
             <div class="row" style="justify-content:space-between;">
               <strong id="nightSignalsTitle">🌙 밤 신호 (10칸)</strong>
@@ -946,7 +997,6 @@
             <div id="signalFeed" class="signal-feed">아직 보낸 밤 신호가 없습니다.</div>
           </div>
 
-          <!-- 탈락자 유언 & 관전 추리 -->
           <div id="spectatorBar" class="hidden mt-3" style="background:var(--bg-sub); padding:12px; border-radius:10px; border:1px dashed var(--warning);">
             <div>
               <strong>🔍 관전 추리 미션:</strong> 마피아로 의심되는 친구를 자리에서 눌러 예측해 보세요!
@@ -975,7 +1025,6 @@
           </div>
         </div>
 
-        <!-- 학급 채팅 & 발언 대기열 & 예시 문구 틀(주제별 5개씩 드롭다운) & 이모티콘 -->
         <div class="card">
           <div class="card-title">
             <span>💬 학급 채팅 & 발언 차례</span>
@@ -1013,7 +1062,6 @@
 
           <div id="chatBox" class="chat-box"></div>
 
-          <!-- 예시 문구 틀: 주제별 5개씩 드롭다운 -->
           <div class="phrase-wrapper">
             <div class="phrase-header-row">
               <strong>📝 예시 문구 (주제별 5개)</strong>
@@ -1053,7 +1101,6 @@
             </div>
           </div>
 
-          <!-- 이모티콘 빠른 입력 -->
           <div class="emoji-strip">
             <button type="button" class="emoji-btn" onclick="insertEmoji('🤔')">🤔</button>
             <button type="button" class="emoji-btn" onclick="insertEmoji('👀')">👀</button>
@@ -1073,7 +1120,6 @@
           </div>
         </div>
 
-        <!-- 결과 화면 -->
         <div id="resultCard" class="card hidden" style="border:2px solid var(--success);">
           <div class="card-title">
             <span id="winnerTitle" style="font-size:1.25rem;">🎉 게임 종료!</span>
@@ -1089,7 +1135,6 @@
     </div>
   </div>
 
-  <!-- 내 비밀 역할 도크 -->
   <div id="secretDock" class="secret-role-dock hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
       <strong style="font-size:0.85rem;">🔐 내 역할</strong>
@@ -1106,7 +1151,6 @@
     <button class="btn-primary" onclick="peekRole(4000)">👁️ 내 역할 4초 확인</button>
   </div>
 
-  <!-- 안내 모달 -->
   <div id="noticeModal" class="modal-backdrop">
     <div class="modal-box">
       <div id="modalIcon" style="font-size:2.5rem; margin-bottom:8px;">🌙</div>
@@ -1133,7 +1177,6 @@
   const MAX_SPEAK_PER_STAGE = 2;
   const MAX_RENDER_CHAT = 35;
 
-  /* 주제별 5개씩 드롭다운 예시 문구 */
   const TOPIC_PHRASES_5 = {
     innocent: [
       '저는 시민입니다! 억울해요 🙏',
@@ -1172,7 +1215,6 @@
     ]
   };
 
-  /* 마피아 전용 밤 신호 10개 */
   const MAFIA_SIGNALS_10 = [
     '🩺 [OO]님이 의사 같아!',
     '👮 [OO]님이 경찰 같아!',
@@ -1186,7 +1228,6 @@
     '⏱️ 밤 시간 얼마 안 남았어, 빨리 확정하자!'
   ];
 
-  /* 시민·기타 역할용 밤 신호 풀 (매 밤 랜덤 10개 추출) */
   const NON_MAFIA_SIGNAL_POOL = [
     '🩺 누가 의사일지 궁금해',
     '👮 경찰 단서 잘 들어보자',
@@ -1216,6 +1257,7 @@
   let db = null;
   let roomRef = null;
   let roomData = null;
+  let cachedRoomsSnapshot = {};
   let timerIntervalId = null;
   let hideDockTimer = null;
   let lastPhaseKey = '';
@@ -1245,6 +1287,133 @@
     lastChatMsg: '',
     lastActionSentAt: 0
   };
+
+  /* 방장 탭 전환 & 단발 조회(once) */
+  function switchHostTab(tab) {
+    if (!meState.isHost) return;
+    const isGame = tab === 'game';
+    document.getElementById('tabBtnGame').classList.toggle('active', isGame);
+    document.getElementById('tabBtnRooms').classList.toggle('active', !isGame);
+    document.getElementById('hostRoomsTabView').classList.toggle('hidden', isGame);
+    document.getElementById('viewGame').classList.toggle('hidden', !isGame);
+    if (!isGame) fetchRoomsOnce();
+  }
+
+  function getRoomLastActivityMs(rObj) {
+    if (!rObj || typeof rObj !== 'object') return 0;
+    let latest = Number(rObj.createdAt || 0);
+    if (Number(rObj.timerEnd || 0) > latest) latest = Number(rObj.timerEnd);
+    if (rObj.chat && typeof rObj.chat === 'object') {
+      Object.values(rObj.chat).forEach(m => {
+        if (m && Number(m.ts || 0) > latest) latest = Number(m.ts);
+      });
+    }
+    if (rObj.mafiaSignals && typeof rObj.mafiaSignals === 'object') {
+      Object.values(rObj.mafiaSignals).forEach(s => {
+        if (s && Number(s.ts || 0) > latest) latest = Number(s.ts);
+      });
+    }
+    return latest;
+  }
+
+  function formatElapsedHours(lastMs) {
+    if (!lastMs) return '기록 없음';
+    const diffHours = Math.max(0, (Date.now() - lastMs) / (1000 * 60 * 60));
+    if (diffHours < 1) return `${Math.max(1, Math.round(diffHours * 60))}분 전`;
+    if (diffHours < 48) return `${diffHours.toFixed(1)}시간 전`;
+    return `${Math.floor(diffHours / 24)}일 (${diffHours.toFixed(0)}시간) 전`;
+  }
+
+  async function fetchRoomsOnce() {
+    if (!db) return;
+    const statusEl = document.getElementById('roomsFetchStatus');
+    statusEl.textContent = '⏳ rooms 목록을 한 번 조회하는 중...';
+    try {
+      const snap = await db.ref('rooms').once('value');
+      cachedRoomsSnapshot = snap.exists() ? snap.val() : {};
+      statusEl.textContent = `✅ 단발 조회 완료 (${new Date().toLocaleTimeString('ko-KR')}) · 총 ${Object.keys(cachedRoomsSnapshot).length}개 방`;
+      renderRoomsManageList();
+    } catch (e) {
+      statusEl.textContent = `❌ 조회 실패: ${e.message || e}`;
+    }
+  }
+
+  function renderRoomsManageList() {
+    const listEl = document.getElementById('roomsManageList');
+    const thresholdHours = Number(document.getElementById('staleHoursSelect')?.value || 48);
+    const cutoffMs = thresholdHours * 60 * 60 * 1000;
+    const entries = Object.entries(cachedRoomsSnapshot || {});
+
+    if (!entries.length) {
+      listEl.innerHTML = `<div class="text-sm">저장된 방이 없습니다.</div>`;
+      return;
+    }
+
+    entries.sort((a, b) => getRoomLastActivityMs(a[1]) - getRoomLastActivityMs(b[1]));
+
+    listEl.innerHTML = entries.map(([roomKey, rObj]) => {
+      const decodedName = decodeURIComponent(rObj?.roomId || roomKey);
+      const playerCnt = Object.keys(rObj?.players || {}).length;
+      const phase = rObj?.phase || 'lobby';
+      const lastMs = getRoomLastActivityMs(rObj);
+      const isStale = lastMs === 0 || (Date.now() - lastMs) >= cutoffMs;
+      const isCurrentRoom = meState.roomId === decodedName;
+
+      return `
+        <div class="room-manage-item">
+          <div>
+            <strong>🏠 ${esc(decodedName)}</strong>
+            ${isCurrentRoom ? `<span class="badge badge-speak">현재 내 방</span>` : ''}
+            ${isStale ? `<span class="badge badge-role">묵은 방(${thresholdHours}h+)</span>` : `<span class="badge badge-civ">최근 활동</span>`}
+            <div class="room-manage-meta">
+              단계: <b>${esc(phase)}</b> · 인원: <b>${playerCnt}명</b> · 마지막 활동: <b>${formatElapsedHours(lastMs)}</b>
+            </div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button type="button" class="btn-sm btn-danger" onclick="deleteRoomByKey('${encodeURIComponent(roomKey)}', '${esc(decodedName)}', ${playerCnt}, ${isCurrentRoom})">🗑️ 삭제</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function deleteRoomByKey(encodedKey, roomLabel, playerCnt, isCurrentRoom, skipConfirm = false) {
+    if (!db) return;
+    if (!skipConfirm) {
+      const warnCurrent = isCurrentRoom ? '\n⚠️ 현재 방장이 접속 중인 방입니다!' : '';
+      if (!confirm(`[${roomLabel}] 방(참여 ${playerCnt}명) 데이터를 영구 삭제할까요?${warnCurrent}`)) return;
+    }
+    await db.ref('rooms/' + encodedKey).remove();
+    delete cachedRoomsSnapshot[decodeURIComponent(encodedKey)];
+    delete cachedRoomsSnapshot[encodedKey];
+    renderRoomsManageList();
+    if (isCurrentRoom) {
+      alert('현재 접속 중이던 방이 삭제되어 첫 화면으로 돌아갑니다.');
+      location.href = window.location.pathname;
+    }
+  }
+
+  async function deleteStaleRoomsBatch() {
+    if (!db) return;
+    const thresholdHours = Number(document.getElementById('staleHoursSelect')?.value || 48);
+    const cutoffMs = thresholdHours * 60 * 60 * 1000;
+    const targets = Object.entries(cachedRoomsSnapshot || {}).filter(([roomKey, rObj]) => {
+      const decodedName = decodeURIComponent(rObj?.roomId || roomKey);
+      if (decodedName === meState.roomId) return false;
+      const lastMs = getRoomLastActivityMs(rObj);
+      return lastMs === 0 || (Date.now() - lastMs) >= cutoffMs;
+    });
+
+    if (!targets.length) return alert(`${thresholdHours}시간 이상 지난 삭제 대상 방이 없습니다.`);
+    if (!confirm(`${thresholdHours}시간 이상 경과한 묵은 방 ${targets.length}개를 일괄 삭제할까요?`)) return;
+
+    for (const [roomKey] of targets) {
+      await db.ref('rooms/' + encodeURIComponent(roomKey)).remove();
+      delete cachedRoomsSnapshot[roomKey];
+    }
+    renderRoomsManageList();
+    alert(`${targets.length}개 방을 정리했습니다.`);
+  }
 
   function initAllFiveDropdowns() {
     const map = [
@@ -1410,8 +1579,10 @@
     roomRef = db.ref('rooms/' + encodeURIComponent(roomId));
     const snap = await roomRef.once('value');
     if (!snap.exists()) {
+      const now = Date.now();
       await roomRef.set({
         roomId,
+        createdAt: now,
         phase: 'lobby',
         dayCount: 0,
         gameNumber: 0,
@@ -1439,7 +1610,7 @@
         lastNotice: '',
         chatLocked: false,
         chat: {
-          init: { sender: '안내', text: `🎉 [${roomId}] 방이 열렸습니다. 링크나 QR로 친구들을 초대해 주세요!`, system: true, ts: Date.now() }
+          init: { sender: '안내', text: `🎉 [${roomId}] 방이 열렸습니다. 링크나 QR로 친구들을 초대해 주세요!`, system: true, ts: now }
         }
       });
     }
@@ -1461,7 +1632,7 @@
 
     roomRef = db.ref('rooms/' + encodeURIComponent(meState.roomId));
     const snap = await roomRef.once('value');
-    if (!snap.exists()) return alert('아직 방이 열리지 않았습니다.');
+    if (!snap.exists()) return alert('아직 방이 열리지 않았거나 삭제되었습니다.');
 
     const data = snap.val();
     const players = data.players || {};
@@ -1499,6 +1670,7 @@
     badge.classList.remove('hidden');
 
     if (meState.isHost) {
+      document.getElementById('hostTabBar').classList.remove('hidden');
       document.getElementById('hostPhaseBtns').classList.remove('hidden');
       document.getElementById('hostToolsBar').classList.remove('hidden');
       document.getElementById('btnResetChat').classList.remove('hidden');
@@ -1508,7 +1680,13 @@
   function listenRoom() {
     roomRef.off();
     roomRef.on('value', (snap) => {
-      if (!snap.exists()) return;
+      if (!snap.exists()) {
+        if (!meState.isHost) {
+          alert('방이 종료되어 삭제되었습니다. 첫 화면으로 이동합니다.');
+          location.href = window.location.pathname;
+        }
+        return;
+      }
       roomData = snap.val();
       isTransitioning = false;
       syncRatioSelectorsUI();
@@ -1890,7 +2068,6 @@
     }
   }
 
-  /* 최다 득표자 마지막 멘트 & 본인 재투표 */
   function renderFinalDefense(players, phase) {
     const box = document.getElementById('finalDefenseBox');
     const topId = roomData.topVotedId;
@@ -1940,7 +2117,6 @@
     pushSysOnce(`revote_${roomData.gameNumber}_${roomData.dayCount}`, `🔁 [${topName}]님이 [재투표]를 눌렀습니다! 한 번 더 투표해 주세요.`);
   }
 
-  /* 밤 신호 10칸 렌더링 & 전송 */
   function renderNightSignals(me, phase) {
     const box = document.getElementById('nightSignalsBox');
     if (phase !== 'night' || !me || !me.alive) {
@@ -2180,7 +2356,6 @@
     pushSysOnce(`will_${meState.myId}_${Date.now()}`, `💌 [${meState.myName}]님의 마지막 유언: "${txt}"`);
   }
 
-  /* 발언 대기열 (단계별 최대 2회 제한) */
   function renderSpeechQueue(players, me) {
     const phase = roomData.phase;
     const isTalk = phase === 'day_talk';
@@ -2459,7 +2634,6 @@
     }).then(() => clearChatForNewStage(`🎮 제${gameNum}판 시작! (목표 검거 비율 ${Math.round(ratioVal * 100)}%)`)).finally(() => { isTransitioning = false; });
   }
 
-  /* 타이머 종료 시 목표 검거 비율에 따른 자동 승패 판정 */
   function finishByTimerAndRatio(isEarlyManual = false) {
     if (!roomData || !meState.isHost || isTransitioning) return;
     if (roomData.phase === 'lobby' || roomData.phase === 'gameover') return;
@@ -2770,7 +2944,6 @@
     inp.focus();
   }
 
-  /* 채팅 증분 렌더링 (새 메시지만 추가 & 최근 N개 유지) */
   function renderChat(me) {
     const box = document.getElementById('chatBox');
     const sorted = Object.entries(roomData.chat || {})
