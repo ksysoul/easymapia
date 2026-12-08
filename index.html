@@ -131,14 +131,14 @@
     .btn-mini { padding: 2px 8px; font-size: 0.82rem; border-radius: 6px; }
 
     .container {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 18px auto;
       padding: 0 14px;
     }
 
     .game-layout {
       display: grid;
-      grid-template-columns: 280px minmax(0, 1fr);
+      grid-template-columns: 285px minmax(0, 1fr);
       gap: 16px;
       align-items: start;
     }
@@ -186,7 +186,7 @@
       border-radius: 10px;
       padding: 10px 12px;
       margin-top: 8px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       line-height: 1.5;
     }
 
@@ -397,6 +397,60 @@
     .badge-done { background: #dbeafe; color: #1e40af; border-color: #60a5fa; }
     .badge-role { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
     .badge-civ { background: #e0f2fe; color: #075985; border-color: #38bdf8; }
+    .badge-speak { background: #dcfce7; color: #166534; border-color: #22c55e; }
+
+    /* 발언 대기열 & 옆 설명 패널 */
+    .speech-panel {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .speech-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .speaker-highlight {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .queue-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      min-height: 28px;
+    }
+
+    .queue-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .speech-side-guide {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: var(--text-sub);
+    }
 
     .chat-box {
       height: 210px;
@@ -557,29 +611,32 @@
     <!-- 대기실 & 게임 화면 (왼쪽 흐름 안내판 + 오른쪽 본문) -->
     <div id="viewGame" class="game-layout hidden">
 
-      <!-- 왼쪽: 게임 흐름 & 경찰/의사 역할 설명 & 승리 조건 안내판 -->
+      <!-- 왼쪽: 게임 흐름 & 주요 역할 설명 & 승리 조건 안내판 -->
       <aside class="card guide-board">
         <div class="card-title" style="margin-bottom:10px;">
           <span>📋 게임 흐름 안내판</span>
         </div>
 
         <div id="stepDay1" class="guide-step">
-          <div class="guide-step-title">1일차 밤 · 낮 (평화 시간)</div>
+          <div class="guide-step-title">1일차 밤 · 낮 (첫날 투표 & 첫 발언)</div>
           • <b>1일차 밤:</b> 역할 확인 및 능력 사용 · <b>아무도 죽지 않음</b><br/>
-          • <b>1일차 낮:</b> 자유 이야기 · <b>투표 없이</b> 바로 밤으로 이동
+          • <b>1일차 낮:</b> 의견 차례대로 말하기 → <b>1일차 의심 투표</b>(득표 전체 공개, 탈락 없음)<br/>
+          • <b>최다 득표자</b>가 <b>다음 낮 첫 발언권</b> 획득!
         </div>
 
         <div id="stepDay2Plus" class="guide-step">
           <div class="guide-step-title">2일차 이후 반복</div>
           • <b>밤:</b> 마피아 다수결 공격, 의사 치료, 경찰 조사, 스파이 엿보기<br/>
-          • <b>낮 이야기:</b> 채팅/토론으로 추리<br/>
+          • <b>낮 이야기:</b> 발언권 차례대로 토론 후 투표<br/>
           • <b>낮 투표:</b> 득표수 공개 및 최다 득표자 탈락 후 다음 밤
         </div>
 
-        <div class="guide-step-title mt-3">👮🩺 경찰 · 의사 역할 안내</div>
+        <div class="guide-step-title mt-3">🎭 주요 역할 안내</div>
         <div class="role-info-box">
-          <div><b>👮 경찰(시민 팀):</b> 밤마다 1명을 선택해 <b>마피아 여부</b>를 확인합니다. 결과는 내 역할 카드 아래에 남습니다.</div>
+          <div><b>👮 경찰(시민 팀):</b> 밤마다 1명을 조사해 <b>마피아 여부</b>를 확인합니다.</div>
           <div class="mt-2"><b>🩺 의사(시민 팀):</b> 밤마다 1명을 치료해 마피아 공격을 막습니다. <b>어제 살린 친구를 오늘 연속으로 살릴 수는 없습니다.</b></div>
+          <div class="mt-2"><b>🎖️ 정치인(시민 팀):</b> 낮 투표 처형을 <b>1번 방어</b>하고, 투표할 때 <b>2표</b>가 반영됩니다.</div>
+          <div class="mt-2"><b>🕵️ 스파이(마피아 팀):</b> 밤마다 1명의 <b>정확한 직업</b>을 엿봅니다. 경찰 조사에는 마피아가 아닌 것으로 보입니다.</div>
         </div>
 
         <div class="guide-step-title mt-3">🏆 승리 조건</div>
@@ -713,9 +770,13 @@
           <div id="hostToolsBar" class="hidden mt-3" style="border-top:1px solid var(--border); padding-top:10px;">
             <div class="row" style="justify-content:space-between;">
               <span class="text-sm"><strong>방장 도구:</strong></span>
-              <div class="row" style="gap:6px;">
+              <div class="row" style="gap:6px; flex-wrap:wrap;">
                 <button class="btn-sm" onclick="toggleShieldSelected()">🛡️ 선택 학생 보호</button>
                 <button class="btn-sm" onclick="kickSelectedPlayer()">👋 선택 학생 내보내기</button>
+                <button class="btn-sm" onclick="hostAddToQueue()">➕ 줄에 넣기</button>
+                <button class="btn-sm" onclick="hostRemoveFromQueue()">➖ 줄에서 빼기</button>
+                <button class="btn-sm" onclick="hostResetQueue()">🔄 줄서기 리셋</button>
+                <button class="btn-sm btn-warning" onclick="hostNextSpeaker()">⏭️ 다음 차례</button>
                 <button class="btn-sm" id="btnChatLock" onclick="toggleChatLock()">🔒 채팅 잠금</button>
                 <button class="btn-sm btn-danger" onclick="endGameNow()">게임 종료</button>
               </div>
@@ -723,12 +784,36 @@
           </div>
         </div>
 
-        <!-- 채팅 & 빠른 멘트 -->
+        <!-- 학급 채팅 & 발언 대기열(최대 20명 · 여러 번 가능 · 옆 규칙 설명) -->
         <div class="card">
           <div class="card-title">
-            <span>💬 학급 채팅</span>
+            <span>💬 학급 채팅 & 발언 차례</span>
             <span id="chatHint" class="text-sm"></span>
           </div>
+
+          <div id="speechPanel" class="speech-panel">
+            <div>
+              <div id="currentSpeakerLabel" class="speaker-highlight">🎤 현재 발언자: 없음</div>
+              <div class="row" style="gap:6px; flex-wrap:wrap;">
+                <button id="btnRaiseHand" class="btn-primary btn-sm" onclick="requestSpeak()">✋ 의견 내기</button>
+                <button id="btnNoOpinion" class="btn-sm" onclick="noOpinion()">🙅 의견없음</button>
+                <button id="btnFinishSpeak" class="btn-success btn-sm" onclick="finishSpeaking()" disabled>✅ 발언 마침</button>
+              </div>
+              <div class="mt-2 text-sm">
+                <strong>대기열 (<span id="queueCountText">0</span> / 20명 · 여러 번 신청 가능):</strong>
+              </div>
+              <div id="speakingQueueChips" class="queue-chips"></div>
+            </div>
+
+            <div class="speech-side-guide">
+              <div><b>📌 발언 진행 규칙</b></div>
+              <div class="mt-2">• <b>발언자만 채팅 입력 가능</b>(나머지는 차례 대기)</div>
+              <div>• <b>의견 내기</b> 후 발언하고 <b>발언 마침</b>을 누르면 다음 사람으로 이동</div>
+              <div>• <b>시간이 끝나면</b> 더 이상 의견 신청을 받지 않음</div>
+              <div>• <b>방장</b>은 줄에서 빼기/넣기, <b>줄서기 리셋</b>, <b>다음 차례</b> 넘기기 가능</div>
+            </div>
+          </div>
+
           <div id="chatBox" class="chat-box"></div>
           <div class="quick-chips">
             <button class="chip-btn" onclick="setQuick('저는 시민입니다! 억울해요.')">🙋 결백 어필</button>
@@ -799,6 +884,7 @@
   };
 
   const FRUITS = ['사과','딸기','수박','포도','복숭아','바나나','귤','키위','망고','체리','자두','멜론','배','감','참외','레몬','라임','석류','살구','유자'];
+  const MAX_QUEUE_SIZE = 20;
 
   const ROLES = {
     mafia: {
@@ -1034,6 +1120,10 @@
         actions: {},
         votes: {},
         guesses: {},
+        speakingQueue: [],
+        currentSpeakerId: null,
+        talkClosed: false,
+        nextFirstSpeakerId: null,
         lastDoctorTargetId: null,
         lastSavedName: null,
         lastNightReport: null,
@@ -1317,11 +1407,15 @@
     } else if (phase === 'day_talk') {
       title.textContent = `☀️ ${roomData.dayCount}일차 낮 — 이야기 시간`;
       sub.textContent = roomData.dayCount === 1
-        ? '1일차 낮에는 투표 없이 편하게 이야기해 보세요!'
-        : '채팅이나 말로 의심되는 친구를 찾아보세요!';
+        ? '의견 내기 순서대로 말한 뒤, 1일차 의심 투표를 진행합니다!'
+        : '의견 내기 순서대로 말하고 의심되는 친구를 찾아보세요!';
     } else if (phase === 'day_vote') {
-      title.textContent = `⚖️ ${roomData.dayCount}일차 낮 — 투표 시간`;
-      sub.textContent = '마피아라고 생각되는 친구 한 명을 선택해 투표하세요.';
+      title.textContent = roomData.dayCount === 1
+        ? `🗳️ 1일차 낮 — 의심 투표 (탈락 없음 · 최다 득표자 다음 낮 첫 발언)`
+        : `⚖️ ${roomData.dayCount}일차 낮 — 투표 시간`;
+      sub.textContent = roomData.dayCount === 1
+        ? '가장 의심되는 친구 한 명을 선택하세요. (1일차는 탈락하지 않으며 득표수가 공개됩니다)'
+        : '마피아라고 생각되는 친구 한 명을 선택해 투표하세요.';
     } else if (phase === 'gameover') {
       title.textContent = `🏁 게임 종료 — 전체 역할 공개`;
       sub.textContent = '모든 친구의 정체가 자리판에 공개되었습니다!';
@@ -1340,6 +1434,7 @@
     updateTimerText();
     renderDesks(players);
     renderPlayerControls(players[meState.myId]);
+    renderSpeechQueue(players, players[meState.myId]);
     renderChat(players[meState.myId]);
     renderResult(players);
 
@@ -1388,6 +1483,8 @@
     const actions = roomData.actions || {};
     const votes = roomData.votes || {};
     const guesses = roomData.guesses || {};
+    const queue = Array.isArray(roomData.speakingQueue) ? roomData.speakingQueue : [];
+    const curSpeaker = roomData.currentSpeakerId || null;
     const me = players[meState.myId];
 
     grid.innerHTML = '';
@@ -1415,6 +1512,9 @@
       }
 
       let badges = '';
+      if (phase === 'day_talk' && curSpeaker === p.id) badges += `<span class="badge badge-speak">🎤 발언중</span>`;
+      const qCount = phase === 'day_talk' ? queue.filter(id => id === p.id).length : 0;
+      if (qCount > 0) badges += `<span class="badge badge-done">줄 ${qCount}</span>`;
       if (p.shielded) badges += `<span class="badge badge-shield">🛡️ 보호</span>`;
       if (!p.alive && phase !== 'lobby') badges += `<span class="badge">👻 탈락</span>`;
 
@@ -1528,6 +1628,9 @@
     if (me.role === 'doctor' && roomData.lastDoctorTargetId && roomData.players?.[roomData.lastDoctorTargetId]) {
       info += `\n🚫 어제 살린 대상: ${roomData.players[roomData.lastDoctorTargetId].name} (연속 불가)`;
     }
+    if (me.role === 'politician') {
+      info += me.politicianUsed ? '\n🛡️ 처형 1회 방어: 이미 사용함' : '\n🛡️ 처형 1회 방어: 사용 가능';
+    }
     document.getElementById('myRoleGuide').innerText = info;
 
     const noteBox = document.getElementById('myInvestigationBox');
@@ -1547,6 +1650,160 @@
     } else {
       actBar.classList.add('hidden');
     }
+  }
+
+  /* 발언 대기열 렌더링 & 제어 */
+  function renderSpeechQueue(players, me) {
+    const phase = roomData.phase;
+    const isTalk = phase === 'day_talk';
+    const closed = Boolean(roomData.talkClosed) || !isTalk;
+    const queue = Array.isArray(roomData.speakingQueue) ? roomData.speakingQueue : [];
+    const curId = roomData.currentSpeakerId || null;
+
+    const speakerName = curId && players[curId] ? players[curId].name : '없음';
+    const spEl = document.getElementById('currentSpeakerLabel');
+    if (!isTalk) {
+      spEl.textContent = '🎤 발언 대기열: 낮 이야기 시간에 열립니다';
+    } else if (closed) {
+      spEl.textContent = '🛑 발언 시간 마감 — 더 이상 의견을 받지 않습니다';
+    } else {
+      spEl.textContent = `🎤 현재 발언자: ${speakerName}`;
+    }
+
+    document.getElementById('queueCountText').textContent = queue.length;
+    const chipsEl = document.getElementById('speakingQueueChips');
+    chipsEl.innerHTML = queue.length
+      ? queue.map((pid, i) => `<span class="queue-chip">${i + 1}. ${esc(players[pid]?.name || '?')}</span>`).join('')
+      : `<span class="text-sm">대기 중인 친구가 없습니다.</span>`;
+
+    const canStudentAct = Boolean(isTalk && !closed && me && me.alive);
+    document.getElementById('btnRaiseHand').disabled = !canStudentAct || queue.length >= MAX_QUEUE_SIZE;
+    document.getElementById('btnNoOpinion').disabled = !canStudentAct;
+    document.getElementById('btnFinishSpeak').disabled = !(isTalk && me && curId === me.id);
+  }
+
+  function requestSpeak() {
+    if (!roomData || roomData.phase !== 'day_talk' || roomData.talkClosed) return;
+    const me = roomData.players?.[meState.myId];
+    if (!me || !me.alive) return;
+
+    const queue = Array.isArray(roomData.speakingQueue) ? [...roomData.speakingQueue] : [];
+    if (queue.length >= MAX_QUEUE_SIZE) {
+      return alert(`줄서기는 최대 ${MAX_QUEUE_SIZE}명까지만 가능합니다.`);
+    }
+
+    let curId = roomData.currentSpeakerId || null;
+    if (!curId) {
+      curId = me.id;
+    } else {
+      queue.push(me.id);
+    }
+
+    AudioFX.sfx('ok');
+    roomRef.update({
+      currentSpeakerId: curId,
+      speakingQueue: queue
+    });
+  }
+
+  function noOpinion() {
+    if (!roomData || roomData.phase !== 'day_talk' || roomData.talkClosed) return;
+    const me = roomData.players?.[meState.myId];
+    if (!me || !me.alive) return;
+
+    let queue = Array.isArray(roomData.speakingQueue) ? roomData.speakingQueue.filter(id => id !== me.id) : [];
+    let curId = roomData.currentSpeakerId || null;
+    if (curId === me.id) {
+      curId = queue.length > 0 ? queue.shift() : null;
+    }
+
+    AudioFX.sfx('click');
+    roomRef.update({
+      currentSpeakerId: curId,
+      speakingQueue: queue
+    });
+  }
+
+  function finishSpeaking() {
+    if (!roomData || roomData.phase !== 'day_talk') return;
+    const curId = roomData.currentSpeakerId || null;
+    if (!meState.isHost && curId !== meState.myId) return;
+
+    const queue = Array.isArray(roomData.speakingQueue) ? [...roomData.speakingQueue] : [];
+    const nextId = queue.length > 0 ? queue.shift() : null;
+
+    AudioFX.sfx('ok');
+    roomRef.update({
+      currentSpeakerId: nextId,
+      speakingQueue: queue
+    });
+  }
+
+  function hostAddToQueue() {
+    if (!meState.isHost || roomData.phase !== 'day_talk' || roomData.talkClosed) {
+      return alert('낮 이야기 진행 중에만 줄에 넣을 수 있습니다.');
+    }
+    const target = roomData.players?.[meState.pickedId];
+    if (!target || !target.alive) return alert('자리에서 살아있는 학생을 선택해 주세요.');
+
+    const queue = Array.isArray(roomData.speakingQueue) ? [...roomData.speakingQueue] : [];
+    if (queue.length >= MAX_QUEUE_SIZE) {
+      return alert(`줄서기는 최대 ${MAX_QUEUE_SIZE}명까지만 가능합니다.`);
+    }
+
+    let curId = roomData.currentSpeakerId || null;
+    if (!curId) curId = target.id;
+    else queue.push(target.id);
+
+    roomRef.update({
+      currentSpeakerId: curId,
+      speakingQueue: queue
+    });
+    pushSys(`➕ 방장이 [${target.name}]님을 발언 줄에 추가했습니다.`);
+  }
+
+  function hostRemoveFromQueue() {
+    if (!meState.isHost || roomData.phase !== 'day_talk') {
+      return alert('낮 이야기 진행 중에만 줄에서 뺄 수 있습니다.');
+    }
+    const target = roomData.players?.[meState.pickedId];
+    if (!target) return alert('자리에서 학생을 선택해 주세요.');
+
+    let queue = Array.isArray(roomData.speakingQueue) ? roomData.speakingQueue.filter(id => id !== target.id) : [];
+    let curId = roomData.currentSpeakerId || null;
+    if (curId === target.id) {
+      curId = queue.length > 0 ? queue.shift() : null;
+    }
+
+    roomRef.update({
+      currentSpeakerId: curId,
+      speakingQueue: queue
+    });
+    pushSys(`➖ 방장이 [${target.name}]님을 발언 줄에서 제외했습니다.`);
+  }
+
+  function hostResetQueue() {
+    if (!meState.isHost || roomData.phase !== 'day_talk') {
+      return alert('낮 이야기 진행 중에만 줄서기를 리셋할 수 있습니다.');
+    }
+    roomRef.update({
+      speakingQueue: [],
+      currentSpeakerId: null,
+      talkClosed: false
+    });
+    pushSys('🔄 방장이 발언 줄서기를 리셋했습니다. 다시 [의견 내기]를 눌러 줄을 서 주세요!');
+  }
+
+  function hostNextSpeaker() {
+    if (!meState.isHost || roomData.phase !== 'day_talk') {
+      return alert('낮 이야기 진행 중에만 다음 차례로 넘길 수 있습니다.');
+    }
+    const queue = Array.isArray(roomData.speakingQueue) ? [...roomData.speakingQueue] : [];
+    const nextId = queue.length > 0 ? queue.shift() : null;
+    roomRef.update({
+      currentSpeakerId: nextId,
+      speakingQueue: queue
+    });
   }
 
   function refreshActionBar() {
@@ -1692,9 +1949,14 @@
       actions: {},
       votes: {},
       guesses: {},
+      speakingQueue: [],
+      currentSpeakerId: null,
+      talkClosed: false,
+      nextFirstSpeakerId: null,
       lastDoctorTargetId: null,
       lastSavedName: null,
       lastNightReport: null,
+      lastFirstElimId: null,
       firstElimSaved: false,
       lastNotice: '',
       chatLocked: false
@@ -1815,9 +2077,21 @@
 
     if (checkWinner(players)) return;
 
+    /* 다음 낮 첫 발언권 준비(이전 투표 최다 득표자 우선) */
+    const firstSpId = roomData.nextFirstSpeakerId || null;
+    let initQueue = [];
+    let initSpeaker = null;
+    if (firstSpId && players[firstSpId]?.alive) {
+      initSpeaker = firstSpId;
+    }
+
     roomRef.update({
       players,
       actions: {},
+      speakingQueue: initQueue,
+      currentSpeakerId: initSpeaker,
+      talkClosed: false,
+      nextFirstSpeakerId: null,
       lastDoctorTargetId: nextDoctorTarget,
       lastSavedName: savedName,
       lastNightReport: {
@@ -1833,6 +2107,9 @@
     });
 
     pushSys(`🌅 ${currentDay}일차 아침: ${notice}`);
+    if (initSpeaker && players[initSpeaker]) {
+      pushSys(`🎤 오늘 낮 첫 발언권은 [${players[initSpeaker].name}]님에게 있습니다!`);
+    }
   }
 
   function startVotePhase() {
@@ -1840,21 +2117,22 @@
     isTransitioning = true;
 
     const currentDay = Number(roomData.dayCount || 1);
-    if (currentDay === 1) {
-      pushSys('🕊️ 1일차 낮에는 처형 투표 없이 아무도 탈락하지 않고 밤으로 넘어갑니다.');
-      goNight(true);
-      return;
-    }
-
     roomRef.update({
       votes: {},
+      speakingQueue: [],
+      currentSpeakerId: null,
+      talkClosed: true,
       phase: 'day_vote',
       timerEnd: Date.now() + 40000
     }).finally(() => {
       isTransitioning = false;
     });
 
-    pushSys('⚖️ 투표 시간입니다! 의심되는 친구를 선택해 주세요.');
+    if (currentDay === 1) {
+      pushSys('🗳️ 1일차 의심 투표 시간입니다! (탈락 없음 · 득표수가 공개되고 최다 득표자가 다음 낮 첫 발언권을 받습니다)');
+    } else {
+      pushSys('⚖️ 투표 시간입니다! 의심되는 친구를 선택해 주세요.');
+    }
   }
 
   function resolveVote() {
@@ -1862,11 +2140,6 @@
     isTransitioning = true;
 
     const currentDay = Number(roomData.dayCount || 1);
-    if (currentDay === 1) {
-      goNight(true);
-      return;
-    }
-
     const players = JSON.parse(JSON.stringify(roomData.players || {}));
     const vts = roomData.votes || {};
     const tally = {};
@@ -1889,7 +2162,7 @@
       .map(([tid, cnt]) => `${players[tid]?.name || '?'}: ${cnt}표`);
 
     if (log.length) pushSys(`🗳️ 투표 내역: ${log.join(', ')}`);
-    if (tallySummary.length) pushSys(`📊 득표 집계: ${tallySummary.join(' / ')}`);
+    if (tallySummary.length) pushSys(`📊 득표 공개: ${tallySummary.join(' / ')}`);
 
     let maxV = 0;
     let tops = [];
@@ -1897,6 +2170,20 @@
       if (c > maxV) { maxV = c; tops = [tid]; }
       else if (c === maxV) tops.push(tid);
     });
+
+    let nextFirstSpeaker = null;
+    if (tops.length > 0 && maxV > 0) {
+      nextFirstSpeaker = tops[Math.floor(Math.random() * tops.length)];
+    }
+
+    if (currentDay === 1) {
+      pushSys('🕊️ 1일차 투표는 탈락 없이 마무리되었습니다.');
+      if (nextFirstSpeaker && players[nextFirstSpeaker]) {
+        pushSys(`🎤 [${players[nextFirstSpeaker].name}]님이 최다 득표(${maxV}표)로 다음 낮 첫 발언권을 받았습니다!`);
+      }
+      goNight(true, players, nextFirstSpeaker);
+      return;
+    }
 
     if (tops.length === 1 && maxV > 0) {
       const target = players[tops[0]];
@@ -1917,11 +2204,15 @@
       pushSys('⚖️ 유효 투표나 기권으로 아무도 탈락하지 않았습니다.');
     }
 
+    if (nextFirstSpeaker && players[nextFirstSpeaker]?.alive) {
+      pushSys(`🎤 [${players[nextFirstSpeaker].name}]님이 다음 낮 첫 발언권 후보로 지정되었습니다!`);
+    }
+
     if (checkWinner(players)) return;
-    goNight(true, players);
+    goNight(true, players, nextFirstSpeaker);
   }
 
-  function goNight(alreadyLocked = false, updatedPlayers = null) {
+  function goNight(alreadyLocked = false, updatedPlayers = null, nextFirstSpeaker = null) {
     if (!alreadyLocked && isTransitioning) return;
     isTransitioning = true;
 
@@ -1930,6 +2221,10 @@
       dayCount: nextDay,
       actions: {},
       votes: {},
+      speakingQueue: [],
+      currentSpeakerId: null,
+      talkClosed: false,
+      nextFirstSpeakerId: nextFirstSpeaker || null,
       phase: 'night',
       timerEnd: Date.now() + 35000
     };
@@ -2006,12 +2301,26 @@
 
     const phase = roomData.phase;
     const locked = Boolean(roomData.chatLocked);
-    const allowed = meState.isHost || (me && me.alive && (phase === 'lobby' || phase === 'day_talk') && !locked);
+    const isSpeaker = Boolean(me && me.alive && phase === 'day_talk' && roomData.currentSpeakerId === me.id && !roomData.talkClosed);
+    const allowed = meState.isHost || (!locked && ((phase === 'lobby' && me && me.alive) || isSpeaker));
+
     document.getElementById('chatInput').disabled = !allowed;
     document.getElementById('btnSendChat').disabled = !allowed;
-    document.getElementById('chatHint').textContent = locked
-      ? '🔒 방장 채팅 잠금'
-      : (allowed ? '🟢 입력 가능 (5초 간격)' : '🔒 발언 시간 아님');
+
+    if (locked) {
+      document.getElementById('chatHint').textContent = '🔒 방장 채팅 잠금';
+    } else if (meState.isHost) {
+      document.getElementById('chatHint').textContent = '🟢 방장 입력 가능';
+    } else if (phase === 'lobby' && me && me.alive) {
+      document.getElementById('chatHint').textContent = '🟢 대기실 채팅 가능 (5초 간격)';
+    } else if (phase === 'day_talk') {
+      const spName = roomData.currentSpeakerId && roomData.players?.[roomData.currentSpeakerId]?.name;
+      document.getElementById('chatHint').textContent = isSpeaker
+        ? '🎤 내 발언 차례! 채팅 가능 (5초 간격)'
+        : (spName ? `🔒 [${spName}]님 발언 중 — 차례를 기다려 주세요` : '🔒 [의견 내기]로 발언권을 받아 말하세요');
+    } else {
+      document.getElementById('chatHint').textContent = '🔒 발언 시간 아님';
+    }
   }
 
   function sendChat() {
