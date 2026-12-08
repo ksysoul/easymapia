@@ -213,6 +213,29 @@
 
     .guide-step-title { font-weight: 900; margin-bottom: 4px; font-size: 0.95rem; }
 
+    /* 안내판 밤/낮 색상 구분 (밤: 검정 글씨 / 낮: 빨강 글씨) */
+    .guide-night-text {
+      color: #111827;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    .guide-day-text {
+      color: #dc2626;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    .guide-important {
+      font-weight: 900;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
     .role-info-box {
       background: var(--bg-sub);
       border: 1px solid var(--border);
@@ -782,39 +805,39 @@
         <div id="guideBoardBody">
           <div class="big-flow-box">
             <div class="guide-step-title">🧭 큰 흐름 안내</div>
-            <div>• <b>낮(☀️):</b> 의견 나누고 <b>마피아 찾아 아웃시킴</b>(투표)</div>
-            <div>• <b>밤(🌙):</b> <b>마피아가 시민(의사·경찰 등) 찾아 아웃시킴</b></div>
-            <div>• <b>타이머 종료 판정:</b> 설정된 시간이 끝나면(초기·중간 변경 모두 반영) <b>마피아 검거 비율에 맞춰 승패가 자동 결정</b>됩니다!</div>
+            <div>• <span class="guide-day-text">☀️ 낮:</span> 의견 나누고 <span class="guide-important">마피아 찾아 아웃시킴</span>(투표)</div>
+            <div>• <span class="guide-night-text">🌙 밤:</span> <span class="guide-important">마피아가 시민(의사·경찰 등) 찾아 아웃시킴</span></div>
+            <div>• <b>타이머 종료 판정:</b> 설정된 시간이 끝나면(초기·중간 변경 모두 반영) <span class="guide-important">마피아 검거 비율에 맞춰 승패가 자동 결정</span>됩니다!</div>
           </div>
 
           <div id="stepDay1" class="guide-step">
-            <div class="guide-step-title">1일차 밤 · 낮 (첫날 투표 & 첫 발언)</div>
-            • <b>1일차 밤:</b> 역할 확인 및 능력 사용 · <b>아무도 죽지 않음</b><br/>
-            • <b>1일차 낮:</b> 의견 차례대로 말하기 → <b>1일차 의심 투표</b>(득표 전체 공개, 탈락 없음)<br/>
-            • <b>최다 득표자</b>가 <b>‘오늘의 주목’</b> 및 <b>다음 낮 첫 발언권</b> 획득!
+            <div class="guide-step-title">1일차 <span class="guide-night-text">🌙 밤</span> · <span class="guide-day-text">☀️ 낮</span> (첫날 투표 & 첫 발언)</div>
+            • <b>1일차 <span class="guide-night-text">🌙 밤</span>:</b> 역할 확인 및 능력 사용 · <span class="guide-important">아무도 죽지 않음</span><br/>
+            • <b>1일차 <span class="guide-day-text">☀️ 낮</span>:</b> 의견 차례대로 말하기 → <span class="guide-important">1일차 의심 투표</span>(득표 전체 공개, 탈락 없음)<br/>
+            • <span class="guide-important">최다 득표자</span>가 <b>‘오늘의 주목’</b> 및 <b>다음 <span class="guide-day-text">☀️ 낮</span> 첫 발언권</b> 획득!
           </div>
 
           <div id="stepDay2Plus" class="guide-step">
             <div class="guide-step-title">2일차 이후 반복</div>
-            • <b>밤:</b> 마피아 다수결 공격, 의사 치료, 경찰 조사, 스파이 엿보기<br/>
-            • <b>낮 이야기:</b> 발언권 차례대로 토론 후 투표<br/>
-            • <b>낮 투표:</b> 최다 득표자 <b>마지막 멘트 & 본인 [재투표]</b> 후 탈락 판정
+            • <b><span class="guide-night-text">🌙 밤</span>:</b> 마피아 다수결 공격, 의사 치료, 경찰 조사, 스파이 엿보기<br/>
+            • <b><span class="guide-day-text">☀️ 낮</span> 이야기:</b> 발언권 차례대로 토론 후 투표<br/>
+            • <b><span class="guide-day-text">☀️ 낮</span> 투표:</b> 최다 득표자 <span class="guide-important">마지막 멘트 & 본인 [재투표]</span> 후 탈락 판정
           </div>
 
           <div class="guide-step-title mt-3">🎭 주요 역할 안내</div>
           <div class="role-info-box">
             <div><span class="role-tag-police">👮 경찰(시민 팀):</span> 밤마다 1명을 조사해 <b>마피아 여부</b>를 확인합니다.</div>
             <div class="mt-2"><span class="role-tag-doctor">🩺 의사(시민 팀):</span> 밤마다 1명을 치료해 마피아 공격을 막습니다. <b>어제 살린 친구를 오늘 연속으로 살릴 수 없습니다.</b></div>
-            <div class="mt-2"><span class="role-tag-pol">🎖️ 정치인(시민 팀):</span> 낮 투표 처형을 <b>1번 방어</b>하고, 투표할 때 <b>2표</b>가 반영됩니다.</div>
+            <div class="mt-2"><span class="role-tag-pol">🎖️ 정치인(시민 팀):</span> 낮 투표에서 <b>최다 득표가 되어도 1번은 탈락하지 않고 살아남으며</b>, 투표할 때 <b>2표</b>가 반영됩니다.</div>
             <div class="mt-2"><span class="role-tag-spy">🕵️ 스파이(마피아 팀):</span> 밤마다 1명의 <b>정확한 직업</b>을 엿봅니다. 경찰 조사에는 마피아가 아닌 것으로 보입니다.</div>
           </div>
 
           <div class="guide-step-title mt-3">🏆 승리 조건</div>
           <div class="win-box">
-            <b>🧑 시민 팀 승리:</b> 살아남은 <b>마피아가 0명</b>이 되거나, 타이머가 끝날 때 <b>검거 비율이 목표 이상</b>이면 승리!
+            <b>🧑 시민 팀 승리:</b> 살아남은 <span class="guide-important">마피아가 0명</span>이 되거나, 타이머가 끝날 때 <span class="guide-important">검거 비율이 목표 이상</span>이면 승리!
           </div>
           <div class="win-box mafia-win">
-            <b>🕶️ 마피아 팀 승리:</b> 살아남은 마피아 수가 <b>시민(비마피아) 수 이상</b>이 되거나, 타이머 종료 시 <b>검거 비율이 목표에 못 미치면</b> 승리!
+            <b>🕶️ 마피아 팀 승리:</b> 살아남은 마피아 수가 <span class="guide-important">시민(비마피아) 수 이상</span>이 되거나, 타이머 종료 시 <span class="guide-important">검거 비율이 목표에 못 미치면</span> 승리!
           </div>
         </div>
       </aside>
@@ -1249,7 +1272,7 @@
     mafia: { name: '마피아 🕶️', team: 'mafia', guide: '밤마다 1명을 공격합니다(여럿이면 다수결). 살아남은 마피아가 시민(비마피아) 수 이상이 되면 승리!' },
     police: { name: '경찰 👮', team: 'citizen', guide: '밤마다 생존자 1명을 선택해 [선택 확정]을 누르면, 아침에 마피아 여부를 알려줍니다.' },
     doctor: { name: '의사 🩺', team: 'citizen', guide: '밤마다 1명을 치료해 마피아 공격을 막습니다. 지난밤에 치료한 친구는 연속으로 살릴 수 없습니다.' },
-    politician: { name: '정치인 🎖️', team: 'citizen', guide: '낮 투표 처형을 1회 방어하고, 투표할 때 2표로 계산됩니다.' },
+    politician: { name: '정치인 🎖️', team: 'citizen', guide: '낮 투표에서 최다 득표가 되어도 1번은 탈락하지 않고 살아남으며, 투표할 때 2표로 계산됩니다.' },
     spy: { name: '스파이 🕵️', team: 'mafia', guide: '밤마다 1명의 정확한 직업을 엿봅니다. 경찰 조사에는 마피아가 아닌 것으로 보입니다.' },
     citizen: { name: '시민 🧑', team: 'citizen', guide: '밤에는 다른 친구들과 똑같이 신호를 누르며 정체를 숨기고, 낮에 함께 마피아를 찾으세요!' }
   };
@@ -2325,7 +2348,7 @@
       info += `\n🚫 어제 살린 대상: ${roomData.players[roomData.lastDoctorTargetId].name} (연속 불가)`;
     }
     if (me.role === 'politician') {
-      info += me.politicianUsed ? '\n🛡️ 처형 1회 방어: 이미 사용함' : '\n🛡️ 처형 1회 방어: 사용 가능';
+      info += me.politicianUsed ? '\n🛡️ 낮 투표 1회 생존: 이미 사용함' : '\n🛡️ 낮 투표 1회 생존: 사용 가능';
     }
     document.getElementById('myRoleGuide').innerText = info;
 
@@ -2856,7 +2879,7 @@
       if (target.shielded) resultMsg = `${voteSummary}[${target.name}]님(${maxV}표 최다 득표)은 보호 효과로 처형을 피했습니다!`;
       else if (target.role === 'politician' && !target.politicianUsed) {
         target.politicianUsed = true;
-        resultMsg = `${voteSummary}[${target.name}]님(${maxV}표 최다 득표)은 [정치인] 능력으로 1회 처형을 면제받습니다!`;
+        resultMsg = `${voteSummary}[${target.name}]님(${maxV}표 최다 득표)은 [정치인] 능력으로 1번 탈락하지 않고 살아남습니다!`;
       } else {
         target.alive = false;
         AudioFX.sfx('elim');
