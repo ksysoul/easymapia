@@ -688,6 +688,7 @@
               <span class="text-sm"><strong>방장 도구:</strong></span>
               <div class="row" style="gap:6px;">
                 <button class="btn-sm" onclick="toggleShieldSelected()">🛡️ 선택 학생 보호</button>
+                <button class="btn-sm" onclick="kickSelectedPlayer()">👋 선택 학생 내보내기</button>
                 <button class="btn-sm" id="btnChatLock" onclick="toggleChatLock()">🔒 채팅 잠금</button>
                 <button class="btn-sm btn-danger" onclick="endGameNow()">게임 종료</button>
               </div>
@@ -1047,8 +1048,34 @@
     roomRef.on('value', (snap) => {
       if (!snap.exists()) return;
       roomData = snap.val();
+      restoreMySelections();
       render();
     });
+  }
+
+  /* 재접속 시 제출했던 선택·투표·추리 상태 복원 */
+  function restoreMySelections() {
+    if (!roomData || !meState.myId) return;
+    const phase = roomData.phase;
+    if (phase === 'night') {
+      const savedAct = roomData.actions?.[meState.myId];
+      if (savedAct) {
+        meState.pickedId = savedAct;
+        meState.lockedId = savedAct;
+      }
+    } else if (phase === 'day_vote') {
+      const savedVote = roomData.votes?.[meState.myId];
+      if (savedVote) {
+        meState.pickedId = savedVote;
+        meState.lockedId = savedVote;
+      }
+    }
+
+    const savedGuessId = roomData.guesses?.[meState.myId];
+    const guessEl = document.getElementById('guessLabel');
+    if (guessEl && savedGuessId && roomData.players?.[savedGuessId]) {
+      guessEl.textContent = `현재 예측: ${roomData.players[savedGuessId].name}`;
+    }
   }
 
   /* 자리 순서 동기화(기존 자리 유지 + 새 인원 추가) */
@@ -1233,6 +1260,7 @@
     meState.pickedId = null;
     meState.lockedId = null;
     meState.swapFromSlot = null;
+    restoreMySelections();
 
     if (phase === 'night') {
       AudioFX.sfx('night');
@@ -1329,6 +1357,7 @@
       if (meState.swapFromSlot === null) {
         if (!target) return;
         meState.swapFromSlot = slotIdx;
+        meState.pickedId = target.id;
         renderDesks(players);
       } else {
         if (meState.swapFromSlot !== slotIdx) {
@@ -1833,6 +1862,20 @@
     const p = roomData.players?.[meState.pickedId];
     if (!p) return;
     roomRef.child(`players/${p.id}/shielded`).set(!p.shielded);
+  }
+
+  async function kickSelectedPlayer() {
+    if (!meState.pickedId) return alert('자리에서 내보낼 학생을 먼저 선택해 주세요.');
+    const p = roomData.players?.[meState.pickedId];
+    if (!p) return;
+    if (!confirm(`[${p.name}] 학생을 방에서 내보낼까요?`)) return;
+
+    const nextSeatOrder = buildSeatSlots(roomData.players || {}).map(id => (id === p.id ? null : id));
+    await roomRef.child(`players/${p.id}`).remove();
+    await roomRef.child('seatOrder').set(nextSeatOrder);
+    meState.pickedId = null;
+    meState.swapFromSlot = null;
+    pushSys(`👋 [${p.name}] 학생이 방에서 내보내졌습니다.`);
   }
 
   function toggleChatLock() {
