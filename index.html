@@ -244,7 +244,7 @@
     .activity-hero-kicker { font-size: 0.86rem; font-weight: 900; color: var(--primary); margin-bottom: 4px; }
     .activity-hero-main { font-size: 1.24rem; font-weight: 900; line-height: 1.35; margin-bottom: 5px; }
     .activity-hero-todo { font-size: 0.95rem; font-weight: 800; }
-    .activity-hero-rule { font-size: 0.86rem; color: var(--text-sub); margin-top: 6px; font-weight: 700; }
+    .activity-hero-rule { font-size: 0.86rem; color: var(--text-sub); margin-top: 6px; font-weight: 700; line-height: 1.45; }
 
     .vote-blink-banner {
       background: #fef2f2;
@@ -726,7 +726,7 @@
             <div class="guide-step-title">🧭 큰 흐름 안내</div>
             <div>• <b>낮(☀️):</b> 의견 나누고 <b>마피아 찾아 아웃시킴</b>(투표)</div>
             <div>• <b>밤(🌙):</b> <b>마피아가 시민(의사·경찰 등) 찾아 아웃시킴</b></div>
-            <div>• <b>시간·비율 승리:</b> 정해진 시간 안에 <b>목표 비율 이상 마피아 검거</b> 시 시민 팀 승리 가능!</div>
+            <div>• <b>타이머 종료 판정:</b> 설정된 시간이 끝나면(초기·중간 변경 모두 반영) <b>마피아 검거 비율에 맞춰 승패가 자동 결정</b>됩니다!</div>
           </div>
 
           <div id="stepDay1" class="guide-step">
@@ -753,10 +753,10 @@
 
           <div class="guide-step-title mt-3">🏆 승리 조건</div>
           <div class="win-box">
-            <b>🧑 시민 팀 승리:</b> 살아남은 <b>마피아가 0명</b>이 되거나, 제한 시간 안에 <b>설정된 비율 이상 마피아를 검거</b>하면 승리!
+            <b>🧑 시민 팀 승리:</b> 살아남은 <b>마피아가 0명</b>이 되거나, 타이머가 끝날 때 <b>검거 비율이 목표 이상</b>이면 승리!
           </div>
           <div class="win-box mafia-win">
-            <b>🕶️ 마피아 팀 승리:</b> 살아남은 마피아 수가 <b>시민(비마피아) 수 이상</b>이 되면 승리!
+            <b>🕶️ 마피아 팀 승리:</b> 살아남은 마피아 수가 <b>시민(비마피아) 수 이상</b>이 되거나, 타이머 종료 시 <b>검거 비율이 목표에 못 미치면</b> 승리!
           </div>
         </div>
       </aside>
@@ -778,7 +778,7 @@
           <div id="heroKicker" class="activity-hero-kicker">📢 현재 진행 활동</div>
           <div id="heroMainTitle" class="activity-hero-main">대기실에서 친구들을 기다리는 중이에요</div>
           <div id="heroTodoText" class="activity-hero-todo">👉 방장이 [시작]을 누르면 역할이 배정됩니다.</div>
-          <div id="heroWinRuleText" class="activity-hero-rule">⏱️ 목표 마피아 검거 비율: 100% (전원 검거 시 시민 승리)</div>
+          <div id="heroWinRuleText" class="activity-hero-rule">⏱️ 타이머 종료 시 목표 검거 비율(100%)에 맞춰 승패가 자동 정해집니다.</div>
         </section>
 
         <!-- 투표 시간 안내 -->
@@ -794,6 +794,15 @@
           <div class="row">
             <div id="timerDisplay" class="timer-box">--:--</div>
             <div id="hostPhaseBtns" class="row hidden">
+              <label class="text-sm" style="display:inline-flex; align-items:center; gap:4px; font-weight:800;">
+                목표비율:
+                <select id="liveWinCatchRatioSelect" onchange="updateWinCatchRatio(this.value)" style="padding:4px 8px; font-size:0.8rem;">
+                  <option value="1">100%</option>
+                  <option value="0.67">67%</option>
+                  <option value="0.5">50%</option>
+                  <option value="0.34">34%</option>
+                </select>
+              </label>
               <button type="button" class="btn-sm" id="btnPauseTimer" onclick="togglePauseTimer()">⏸️ 일시정지</button>
               <button type="button" class="btn-sm" onclick="addTime(30)">+30초</button>
               <button type="button" class="btn-sm" onclick="addTime(-30)">-30초</button>
@@ -835,7 +844,7 @@
 
           <div class="role-panel-box">
             <div class="card-title" style="margin-bottom:4px;">
-              <span>👥 실시간 배정 인원 & 시간/비율 승리 설정</span>
+              <span>👥 실시간 배정 인원 & 타이머 종료 비율 승패 설정</span>
               <span id="liveCountLabel" class="text-success">총 0명</span>
             </div>
 
@@ -849,11 +858,12 @@
                 추가 역할: 🕵️ 스파이
               </label>
               <label>
-                🎯 시민 승리 마피아 검거 비율:
-                <select id="winCatchRatioSelect" onchange="updateWinCatchRatio()">
+                🎯 타이머 종료 시 목표 검거 비율:
+                <select id="winCatchRatioSelect" onchange="updateWinCatchRatio(this.value)">
                   <option value="1">100% (전원 검거)</option>
                   <option value="0.67">67% 이상 검거</option>
                   <option value="0.5">50% 이상 검거</option>
+                  <option value="0.34">34% 이상 검거</option>
                 </select>
               </label>
               <button type="button" class="btn-sm" onclick="resetAutoRoles()">↻ 5명 기준 자동 맞추기</button>
@@ -990,10 +1000,10 @@
             </div>
 
             <div class="speech-side-guide">
-              <div><b>📌 발언 & 조기 승리 안내</b></div>
+              <div><b>📌 발언 & 타이머 종료 승패 안내</b></div>
               <div class="mt-2">• <b>발언자만 채팅 입력 가능</b>(발언권 없이 쓰면 경고 안내)</div>
               <div>• 단계마다 <b>최대 2번</b>까지 줄서기 가능 · <b>발언 마침</b> 시 다음 사람 이동</div>
-              <div>• 제한 시간 내 <b>목표 비율 이상 마피아 검거</b> 시 <b>타이머 조기 종료</b>로 시민 팀 승리 가능!</div>
+              <div>• 타이머가 종료될 때(초기·중간 변경 모두 반영) <b>마피아 검거 비율에 따라 승패가 자동 결정</b>됩니다!</div>
             </div>
           </div>
 
@@ -1501,11 +1511,20 @@
       if (!snap.exists()) return;
       roomData = snap.val();
       isTransitioning = false;
+      syncRatioSelectorsUI();
       ensureNightlySignals();
       restoreMySelections();
       applyPersonalNightReport();
       render();
     });
+  }
+
+  function syncRatioSelectorsUI() {
+    const val = String(Number(roomData?.winCatchRatio ?? 1));
+    const sel1 = document.getElementById('winCatchRatioSelect');
+    const sel2 = document.getElementById('liveWinCatchRatioSelect');
+    if (sel1 && sel1.value !== val) sel1.value = val;
+    if (sel2 && sel2.value !== val) sel2.value = val;
   }
 
   function ensureNightlySignals() {
@@ -1657,10 +1676,11 @@
     refreshRoleChips(totalCount);
   }
 
-  function updateWinCatchRatio() {
+  function updateWinCatchRatio(rawVal) {
     if (!meState.isHost || !roomRef) return;
-    const val = Number(document.getElementById('winCatchRatioSelect').value || 1);
+    const val = Number(rawVal ?? document.getElementById('liveWinCatchRatioSelect')?.value ?? document.getElementById('winCatchRatioSelect')?.value ?? 1);
     roomRef.child('winCatchRatio').set(val);
+    pushSysOnce(`ratio_change_${roomData?.gameNumber || 0}_${roomData?.dayCount || 0}_${val}`, `🎯 타이머 종료 시 목표 마피아 검거 비율이 [${Math.round(val * 100)}%]로 설정되었습니다.`);
   }
 
   function refreshRoleChips(totalCount) {
@@ -1716,8 +1736,8 @@
     const pctGoal = Math.round(stats.targetRatio * 100);
     const pctNow = Math.round(stats.rate * 100);
     ruleText.textContent = phase === 'lobby'
-      ? `⏱️ 시간·비율 승리 규칙: 제한 시간 안에 마피아를 ${pctGoal}% 이상 검거하면 시민 팀 승리!`
-      : `⏱️ 마피아 검거 현황: ${stats.caughtMafia}/${stats.totalMafia}명 (${pctNow}%) · 목표 ${pctGoal}% (${stats.metTarget ? '✅ 목표 달성 — 타이머 조기 종료 시 시민 승리!' : '진행 중'})`;
+      ? `⏱️ 타이머 종료 비율 규칙: 설정된 타이머가 끝나면 마피아 검거 비율(목표 ${pctGoal}%)에 맞춰 승패가 자동 결정됩니다.`
+      : `⏱️ 마피아 검거 현황: ${stats.caughtMafia}/${stats.totalMafia}명 (${pctNow}%) · 목표 ${pctGoal}% (${stats.metTarget ? '✅ 현재 목표 비율 충족 — 타이머 종료 시 시민 승리' : '❌ 목표 비율 미달'})`;
 
     const alreadyVoted = Boolean(roomData.votes?.[meState.myId]);
     const showVoteBlink = phase === 'day_vote' && me && me.alive && !alreadyVoted;
@@ -1726,14 +1746,14 @@
     if (phase === 'lobby') {
       kicker.textContent = '⏳ 대기 활동';
       mainTitle.textContent = '친구들이 모이고 게임을 기다리는 시간이에요';
-      todoText.textContent = meState.isHost ? '👉 인원과 승리 비율을 확인한 뒤 [시작] 버튼을 눌러 주세요.' : '👉 방장이 [시작]할 때까지 기다려 주세요.';
+      todoText.textContent = meState.isHost ? '👉 인원과 목표 검거 비율을 확인한 뒤 [시작] 버튼을 눌러 주세요.' : '👉 방장이 [시작]할 때까지 기다려 주세요.';
       return;
     }
 
     if (phase === 'night') {
       kicker.textContent = `🌙 ${dayCount}일차 밤 활동`;
       mainTitle.textContent = dayCount === 1 ? '1일차 밤: 내 역할을 확인하고 능력을 사용해 보세요 (아무도 탈락하지 않음)' : `${dayCount}일차 밤: 역할을 확인하고 작전/신호를 나누며 선택하는 시간이에요`;
-      if (!me) todoText.textContent = '👉 학생들의 밤 선택을 지켜보고 다음 단계 또는 [타이머 조기 종료]를 선택하세요.';
+      if (!me) todoText.textContent = '👉 학생들의 밤 선택을 지켜보고 진행하세요.';
       else if (!me.alive) todoText.textContent = '👉 탈락 상태입니다. 자리에서 마피아로 의심되는 친구를 눌러 추리해 보세요!';
       else todoText.textContent = '👉 자리판에서 1명을 누른 뒤 [선택 확정]을 누르고, 아래 밤 신호 10칸도 자연스럽게 눌러 보세요.';
       return;
@@ -1745,7 +1765,7 @@
       const spName = spId && roomData.players?.[spId]?.name;
       mainTitle.textContent = spName ? `지금 [${spName}]님이 의견을 말하고 있어요` : '차례대로 의견을 나누고 마피아를 추리하는 시간이에요';
 
-      if (!me) todoText.textContent = '👉 학생들의 발언을 보고 [다음 단계] 또는 [타이머 조기 종료]를 선택하세요.';
+      if (!me) todoText.textContent = '👉 학생들의 발언을 보고 진행하거나 [타이머 조기 종료]로 비율 승패를 판정하세요.';
       else if (!me.alive) todoText.textContent = '👉 관전 중입니다. 친구들의 의견을 지켜보세요.';
       else if (spId === me.id) todoText.textContent = '👉 내 발언 차례입니다! 채팅으로 의견을 말한 뒤 [발언 마침]을 눌러 주세요.';
       else {
@@ -2436,33 +2456,39 @@
       lastFirstElimId: null,
       lastNotice: '',
       chatLocked: false
-    }).then(() => clearChatForNewStage(`🎮 제${gameNum}판 시작! 1일차 밤에는 아무도 탈락하지 않습니다.`)).finally(() => { isTransitioning = false; });
+    }).then(() => clearChatForNewStage(`🎮 제${gameNum}판 시작! (목표 검거 비율 ${Math.round(ratioVal * 100)}%)`)).finally(() => { isTransitioning = false; });
   }
 
-  /* 타이머 조기 종료 & 일정 비율 마피아 검거 승리 판정 */
-  function earlyFinishTimer() {
+  /* 타이머 종료 시 목표 검거 비율에 따른 자동 승패 판정 */
+  function finishByTimerAndRatio(isEarlyManual = false) {
     if (!roomData || !meState.isHost || isTransitioning) return;
     if (roomData.phase === 'lobby' || roomData.phase === 'gameover') return;
+    isTransitioning = true;
 
     const players = JSON.parse(JSON.stringify(roomData.players || {}));
     const list = Object.values(players);
     const stats = getMafiaCatchStats(list);
     const pctGoal = Math.round(stats.targetRatio * 100);
     const pctNow = Math.round(stats.rate * 100);
+    const prefix = isEarlyManual ? '⏹️ 타이머 조기 종료 판정' : '⏰ 타이머 종료 판정';
 
+    let winMsg = '';
     if (stats.metTarget) {
-      isTransitioning = true;
-      const winMsg = `🎉 시간 종료(조기 마감) — 마피아 ${stats.caughtMafia}/${stats.totalMafia}명(${pctNow}%) 검거로 목표(${pctGoal}%) 달성! 시민 팀 승리!`;
-      roomRef.update({
-        winnerText: winMsg,
-        pausedRemainingMs: null,
-        phase: 'gameover'
-      }).then(() => pushSysOnce(`early_win_${roomData.gameNumber}_${roomData.dayCount}`, winMsg)).finally(() => { isTransitioning = false; });
-      return;
+      winMsg = `🎉 ${prefix} — 마피아 ${stats.caughtMafia}/${stats.totalMafia}명(${pctNow}%) 검거로 목표(${pctGoal}%) 달성! 시민 팀 승리!`;
+    } else {
+      winMsg = `🕶️ ${prefix} — 마피아 검거 비율 ${pctNow}% (${stats.caughtMafia}/${stats.totalMafia}명)로 목표(${pctGoal}%) 미달! 마피아 팀 승리!`;
     }
 
-    if (!confirm(`현재 마피아 검거 비율은 ${pctNow}% (${stats.caughtMafia}/${stats.totalMafia}명)로 목표(${pctGoal}%)에 미달했습니다.\n그래도 타이머를 조기 종료하고 다음 단계로 넘길까요?`)) return;
-    nextPhase();
+    roomRef.update({
+      players,
+      winnerText: winMsg,
+      pausedRemainingMs: null,
+      phase: 'gameover'
+    }).then(() => pushSysOnce(`timer_ratio_end_${roomData.gameNumber}_${roomData.dayCount}`, winMsg)).finally(() => { isTransitioning = false; });
+  }
+
+  function earlyFinishTimer() {
+    finishByTimerAndRatio(true);
   }
 
   function checkAutoStep() {
@@ -2474,14 +2500,16 @@
     if (phase === 'night') {
       const acts = roomData.actions || {};
       const allActed = alive.length > 0 && alive.every(p => Boolean(acts[p.id]));
-      if (allActed || (roomData.timerEnd && now >= roomData.timerEnd)) resolveNight();
+      if (allActed) resolveNight();
+      else if (roomData.timerEnd && now >= roomData.timerEnd) finishByTimerAndRatio(false);
     } else if (phase === 'day_talk') {
-      if (roomData.timerEnd && now >= roomData.timerEnd) startVotePhase();
+      if (roomData.timerEnd && now >= roomData.timerEnd) finishByTimerAndRatio(false);
     } else if (phase === 'day_vote') {
       if (roomData.topVotedId && !roomData.revoteUsed) return;
       const vts = roomData.votes || {};
       const allVoted = alive.length > 0 && alive.every(p => Boolean(vts[p.id]));
-      if (allVoted || (roomData.timerEnd && now >= roomData.timerEnd)) resolveVote();
+      if (allVoted) resolveVote();
+      else if (roomData.timerEnd && now >= roomData.timerEnd) finishByTimerAndRatio(false);
     }
   }
 
