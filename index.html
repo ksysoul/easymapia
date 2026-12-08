@@ -131,19 +131,19 @@
     .btn-mini { padding: 2px 8px; font-size: 0.82rem; border-radius: 6px; }
 
     .container {
-      max-width: 1220px;
+      max-width: 1280px;
       margin: 18px auto;
       padding: 0 14px;
     }
 
     .game-layout {
       display: grid;
-      grid-template-columns: 285px minmax(0, 1fr);
-      gap: 16px;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 18px;
       align-items: start;
     }
 
-    @media (max-width: 880px) {
+    @media (max-width: 920px) {
       .game-layout {
         grid-template-columns: 1fr;
       }
@@ -152,6 +152,22 @@
     .guide-board {
       position: sticky;
       top: 72px;
+    }
+
+    .big-flow-box {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    body.night-theme .big-flow-box {
+      background: #172554;
+      border-color: #3b82f6;
     }
 
     .guide-step {
@@ -356,16 +372,22 @@
 
     .desk-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(84px, 1fr));
+      grid-template-columns: repeat(6, minmax(82px, 1fr));
       gap: 8px;
+    }
+
+    @media (max-width: 700px) {
+      .desk-grid {
+        grid-template-columns: repeat(3, minmax(76px, 1fr));
+      }
     }
 
     .desk-cell {
       background: var(--desk-bg);
       border: 2px solid var(--border);
       border-radius: 10px;
-      padding: 10px 6px;
-      min-height: 84px;
+      padding: 9px 6px;
+      min-height: 78px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -382,7 +404,7 @@
     .desk-cell.dead { background: var(--desk-dead); opacity: 0.65; text-decoration: line-through; }
     .desk-cell.is-me { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
 
-    .desk-name { font-weight: 800; font-size: 0.95rem; word-break: keep-all; }
+    .desk-name { font-weight: 800; font-size: 0.93rem; word-break: keep-all; }
     .desk-badges { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; margin-top: 4px; font-size: 0.7rem; }
 
     .badge {
@@ -399,7 +421,6 @@
     .badge-civ { background: #e0f2fe; color: #075985; border-color: #38bdf8; }
     .badge-speak { background: #dcfce7; color: #166534; border-color: #22c55e; }
 
-    /* 발언 대기열 & 옆 설명 패널 */
     .speech-panel {
       background: var(--bg-sub);
       border: 1px solid var(--border);
@@ -611,10 +632,16 @@
     <!-- 대기실 & 게임 화면 (왼쪽 흐름 안내판 + 오른쪽 본문) -->
     <div id="viewGame" class="game-layout hidden">
 
-      <!-- 왼쪽: 게임 흐름 & 주요 역할 설명 & 승리 조건 안내판 -->
+      <!-- 왼쪽: 큰 흐름 안내 & 게임 흐름 & 주요 역할 설명 & 승리 조건 안내판 -->
       <aside class="card guide-board">
         <div class="card-title" style="margin-bottom:10px;">
-          <span>📋 게임 흐름 안내판</span>
+          <span>📋 게임 안내판</span>
+        </div>
+
+        <div class="big-flow-box">
+          <div class="guide-step-title">🧭 큰 흐름 안내</div>
+          <div>• <b>낮:</b> 의견 나누고 <b>마피아 찾아 아웃시킴</b>(투표)</div>
+          <div>• <b>밤:</b> <b>마피아가 시민(의사·경찰 등) 찾아 아웃시킴</b></div>
         </div>
 
         <div id="stepDay1" class="guide-step">
@@ -680,7 +707,6 @@
             <button class="btn-success" style="font-size:1.1rem; padding:12px 26px;" onclick="startGame()">시작</button>
           </div>
 
-          <!-- 시작 아래: 5명 단위 실시간 인원 계산 + +/- 추가/삭제 + 정치인/스파이 옵션 -->
           <div class="role-panel-box">
             <div class="card-title" style="margin-bottom:4px;">
               <span>👥 실시간 배정 인원 (5명 단위 자동 계산 · +/- 조절 가능)</span>
@@ -739,11 +765,15 @@
           </div>
         </div>
 
-        <!-- 자리판 & 선택/추리/방장도구 -->
+        <!-- 자리판 (6x5 기본 + 오름차순/내림차순 정렬) & 선택/추리/방장도구 -->
         <div class="card">
           <div class="card-title">
-            <span>🏫 자리판</span>
-            <span id="aliveSummary" class="text-sm"></span>
+            <span>🏫 자리판 (6×5 기본)</span>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn-sm" onclick="sortDesks('asc')">⬆️ 오름차순</button>
+              <button type="button" class="btn-sm" onclick="sortDesks('desc')">⬇️ 내림차순</button>
+              <span id="aliveSummary" class="text-sm"></span>
+            </div>
           </div>
           <div class="chalkboard">앞 (칠 판)</div>
           <div id="deskGrid" class="desk-grid"></div>
@@ -784,7 +814,7 @@
           </div>
         </div>
 
-        <!-- 학급 채팅 & 발언 대기열(최대 20명 · 여러 번 가능 · 옆 규칙 설명) -->
+        <!-- 학급 채팅 & 발언 대기열 & 예시 문구(3개씩 순환) -->
         <div class="card">
           <div class="card-title">
             <span>💬 학급 채팅 & 발언 차례</span>
@@ -816,11 +846,11 @@
 
           <div id="chatBox" class="chat-box"></div>
           <div class="quick-chips">
-            <button class="chip-btn" onclick="setQuick('저는 시민입니다! 억울해요.')">🙋 결백 어필</button>
-            <button class="chip-btn" onclick="setQuick('[OO]님, 이유가 궁금해요!')">❓ 이유 질문</button>
-            <button class="chip-btn" onclick="setQuick('[OO]님이 수상해 보여요.')">👀 수상 지목</button>
-            <button class="chip-btn" onclick="setQuick('조금 더 이야기 듣고 투표해요.')">✋ 신중 제안</button>
-            <button class="chip-btn" onclick="setQuick('저도 [OO]님 말에 동의해요.')">👍 동의 표현</button>
+            <button type="button" class="chip-btn" id="chip_innocent" onclick="cycleQuick('innocent')">🙋 결백 어필 (1/3)</button>
+            <button type="button" class="chip-btn" id="chip_question" onclick="cycleQuick('question')">❓ 이유 질문 (1/3)</button>
+            <button type="button" class="chip-btn" id="chip_suspect" onclick="cycleQuick('suspect')">👀 수상 지목 (1/3)</button>
+            <button type="button" class="chip-btn" id="chip_careful" onclick="cycleQuick('careful')">✋ 신중 제안 (1/3)</button>
+            <button type="button" class="chip-btn" id="chip_agree" onclick="cycleQuick('agree')">👍 동의 표현 (1/3)</button>
           </div>
           <div class="row" style="gap:6px;">
             <input type="text" id="chatInput" placeholder="메시지를 입력하세요 (최대 50자)" maxlength="50" onkeydown="if(event.key==='Enter') sendChat()" />
@@ -886,6 +916,57 @@
   const FRUITS = ['사과','딸기','수박','포도','복숭아','바나나','귤','키위','망고','체리','자두','멜론','배','감','참외','레몬','라임','석류','살구','유자'];
   const MAX_QUEUE_SIZE = 20;
 
+  const QUICK_SETS = {
+    innocent: {
+      label: '🙋 결백 어필',
+      phrases: [
+        '저는 시민입니다! 억울해요.',
+        '저는 밤에 아무 짓도 안 했어요. 믿어 주세요!',
+        '제 말과 행동이 이상한 점 있으면 말해 주세요.'
+      ]
+    },
+    question: {
+      label: '❓ 이유 질문',
+      phrases: [
+        '[OO]님, 그렇게 생각한 이유가 궁금해요!',
+        '[OO]님은 왜 아까 그렇게 말씀하셨나요?',
+        '[OO]님, 혹시 단서나 근거가 있나요?'
+      ]
+    },
+    suspect: {
+      label: '👀 수상 지목',
+      phrases: [
+        '[OO]님이 조금 수상해 보여요.',
+        '지금까지는 [OO]님 말이 제일 신경 쓰여요.',
+        '[OO]님 행동이 마피아처럼 보여서 의심돼요.'
+      ]
+    },
+    careful: {
+      label: '✋ 신중 제안',
+      phrases: [
+        '조금 더 이야기 듣고 투표해요.',
+        '아직 확실하지 않으니 한 번 더 생각해 봐요.',
+        '급하게 몰아가지 말고 다른 의견도 들어봐요.'
+      ]
+    },
+    agree: {
+      label: '👍 동의 표현',
+      phrases: [
+        '저도 [OO]님 말에 동의해요.',
+        '[OO]님 의견이 꽤 설득력 있어요!',
+        '맞아요, [OO]님 말처럼 보는 게 맞을 것 같아요.'
+      ]
+    }
+  };
+
+  const quickCursor = {
+    innocent: 0,
+    question: 0,
+    suspect: 0,
+    careful: 0,
+    agree: 0
+  };
+
   const ROLES = {
     mafia: {
       name: '마피아 🕶️',
@@ -929,6 +1010,7 @@
   let isTransitioning = false;
   let lastProcessedNightKey = '';
   let personalInvestigationLog = [];
+  let localSortDir = null; // 'asc' | 'desc' | null
 
   let roleCounts = {
     mafia: 0,
@@ -1213,7 +1295,6 @@
     });
   }
 
-  /* 밤 조사/엿보기 결과를 본인 화면의 역할 카드 기록에 반영 */
   function applyPersonalNightReport() {
     const rep = roomData?.lastNightReport;
     if (!rep || !rep.nightKey || rep.nightKey === lastProcessedNightKey) return;
@@ -1233,7 +1314,6 @@
     }
   }
 
-  /* 재접속 시 제출했던 선택·투표·추리 상태 복원 */
   function restoreMySelections() {
     if (!roomData || !meState.myId) return;
     const phase = roomData.phase;
@@ -1258,11 +1338,11 @@
     }
   }
 
-  /* 자리 순서 동기화(기존 자리 유지 + 새 인원 추가) */
+  /* 자리 순서 동기화(기본 6x5 = 30칸, 기존 자리 유지 + 새 인원 추가) */
   function buildSeatSlots(players) {
     const list = Object.values(players);
     const validIds = new Set(list.map(p => p.id));
-    const totalSlots = Math.max(25, Math.ceil(list.length / 5) * 5);
+    const totalSlots = Math.max(30, Math.ceil(list.length / 6) * 6);
 
     let order = Array.isArray(roomData.seatOrder) ? [...roomData.seatOrder] : [];
     order = order.map(id => (id && validIds.has(id) ? id : null));
@@ -1279,6 +1359,30 @@
 
     while (order.length < totalSlots) order.push(null);
     return order;
+  }
+
+  /* 이름 오름차순 / 내림차순 정렬 */
+  function sortDesks(dir) {
+    if (!roomData) return;
+    localSortDir = dir;
+    const players = roomData.players || {};
+    const sortedIds = Object.values(players)
+      .sort((a, b) => {
+        const cmp = String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+        return dir === 'asc' ? cmp : -cmp;
+      })
+      .map(p => p.id);
+
+    const totalSlots = Math.max(30, Math.ceil(sortedIds.length / 6) * 6);
+    const nextOrder = [...sortedIds];
+    while (nextOrder.length < totalSlots) nextOrder.push(null);
+
+    roomData.seatOrder = nextOrder;
+    meState.swapFromSlot = null;
+    if (meState.isHost && roomData.phase === 'lobby' && roomRef) {
+      roomRef.child('seatOrder').set(nextOrder);
+    }
+    renderDesks(players);
   }
 
   /* 5명 단위 역할 수 실시간 계산 & 수동 추가/삭제 */
@@ -1541,7 +1645,6 @@
     const phase = roomData.phase;
     const players = roomData.players || {};
 
-    /* 대기실 방장: 자리 두 칸 차례로 클릭해 위치 맞바꾸기 */
     if (meState.isHost && phase === 'lobby') {
       const slots = buildSeatSlots(players);
       if (meState.swapFromSlot === null) {
@@ -2077,7 +2180,6 @@
 
     if (checkWinner(players)) return;
 
-    /* 다음 낮 첫 발언권 준비(이전 투표 최다 득표자 우선) */
     const firstSpId = roomData.nextFirstSpeakerId || null;
     let initQueue = [];
     let initSpeaker = null;
@@ -2280,8 +2382,17 @@
     document.getElementById('nextRoundRow').classList.toggle('hidden', !meState.isHost);
   }
 
-  /* 채팅 & 빠른 멘트 */
-  function setQuick(tpl) {
+  /* 예시 문구 3개 순환 채우기 & 채팅 */
+  function cycleQuick(key) {
+    const set = QUICK_SETS[key];
+    if (!set) return;
+    const idx = quickCursor[key] % set.phrases.length;
+    const tpl = set.phrases[idx];
+    quickCursor[key] = (idx + 1) % set.phrases.length;
+
+    const btn = document.getElementById('chip_' + key);
+    if (btn) btn.textContent = `${set.label} (${idx + 1}/${set.phrases.length})`;
+
     const targetName = meState.pickedId && roomData?.players?.[meState.pickedId]
       ? roomData.players[meState.pickedId].name
       : 'OO';
