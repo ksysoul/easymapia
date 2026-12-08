@@ -56,7 +56,7 @@
       color: var(--text-main);
       transition: background-color var(--transition), color var(--transition);
       min-height: 100vh;
-      padding-bottom: 110px;
+      padding-bottom: 120px;
     }
 
     header {
@@ -138,7 +138,7 @@
 
     .game-layout {
       display: grid;
-      grid-template-columns: 270px minmax(0, 1fr);
+      grid-template-columns: 280px minmax(0, 1fr);
       gap: 16px;
       align-items: start;
     }
@@ -160,7 +160,7 @@
       border-radius: 10px;
       padding: 10px 12px;
       margin-bottom: 8px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       line-height: 1.45;
     }
 
@@ -180,13 +180,23 @@
       font-size: 0.92rem;
     }
 
+    .role-info-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
     .win-box {
       background: var(--bg-sub);
       border-left: 4px solid var(--success);
       border-radius: 8px;
       padding: 10px 12px;
       margin-top: 8px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       line-height: 1.5;
     }
 
@@ -442,7 +452,7 @@
       left: 14px;
       bottom: 14px;
       z-index: 60;
-      width: 250px;
+      width: 280px;
       max-width: calc(100vw - 28px);
       background: var(--bg-card);
       border: 2px solid var(--primary);
@@ -455,6 +465,17 @@
       filter: blur(8px);
       user-select: none;
       pointer-events: none;
+    }
+
+    .investigation-note {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: var(--text-main);
     }
 
     .center-peek-bar {
@@ -536,7 +557,7 @@
     <!-- 대기실 & 게임 화면 (왼쪽 흐름 안내판 + 오른쪽 본문) -->
     <div id="viewGame" class="game-layout hidden">
 
-      <!-- 왼쪽: 게임 흐름 & 승리 조건 안내판 -->
+      <!-- 왼쪽: 게임 흐름 & 경찰/의사 역할 설명 & 승리 조건 안내판 -->
       <aside class="card guide-board">
         <div class="card-title" style="margin-bottom:10px;">
           <span>📋 게임 흐름 안내판</span>
@@ -550,9 +571,15 @@
 
         <div id="stepDay2Plus" class="guide-step">
           <div class="guide-step-title">2일차 이후 반복</div>
-          • <b>밤:</b> 마피아 공격 지목, 의사 치료, 경찰 조사, 스파이 엿보기<br/>
+          • <b>밤:</b> 마피아 다수결 공격, 의사 치료, 경찰 조사, 스파이 엿보기<br/>
           • <b>낮 이야기:</b> 채팅/토론으로 추리<br/>
-          • <b>낮 투표:</b> 최다 득표자 탈락 후 다음 밤
+          • <b>낮 투표:</b> 득표수 공개 및 최다 득표자 탈락 후 다음 밤
+        </div>
+
+        <div class="guide-step-title mt-3">👮🩺 경찰 · 의사 역할 안내</div>
+        <div class="role-info-box">
+          <div><b>👮 경찰(시민 팀):</b> 밤마다 1명을 선택해 <b>마피아 여부</b>를 확인합니다. 결과는 내 역할 카드 아래에 남습니다.</div>
+          <div class="mt-2"><b>🩺 의사(시민 팀):</b> 밤마다 1명을 치료해 마피아 공격을 막습니다. <b>어제 살린 친구를 오늘 연속으로 살릴 수는 없습니다.</b></div>
         </div>
 
         <div class="guide-step-title mt-3">🏆 승리 조건</div>
@@ -741,6 +768,7 @@
     <div id="secretBody" class="secret-body">
       <div id="myRoleTitle" style="font-size:1.08rem; font-weight:900; color:var(--primary);">대기 중</div>
       <div id="myRoleGuide" class="text-sm mt-2" style="line-height:1.45;"></div>
+      <div id="myInvestigationBox" class="investigation-note hidden"></div>
     </div>
   </div>
 
@@ -773,21 +801,48 @@
   const FRUITS = ['사과','딸기','수박','포도','복숭아','바나나','귤','키위','망고','체리','자두','멜론','배','감','참외','레몬','라임','석류','살구','유자'];
 
   const ROLES = {
-    mafia: { name: '마피아 🕶️', team: 'mafia', guide: '밤마다 시민 1명을 지목해 공격합니다. 시민 수와 같아지면 승리!' },
-    police: { name: '경찰 👮', team: 'citizen', guide: '밤마다 1명을 조사해 마피아 여부를 확인합니다.' },
-    doctor: { name: '의사 🩺', team: 'citizen', guide: '밤마다 1명을 치료해 마피아의 공격을 막습니다.' },
-    politician: { name: '정치인 🎖️', team: 'citizen', guide: '낮 투표 처형을 1회 방어하고, 투표할 때 2표로 계산됩니다.' },
-    spy: { name: '스파이 🕵️', team: 'mafia', guide: '밤마다 1명의 정확한 직업을 엿봅니다. 경찰 조사에는 시민으로 보입니다.' },
-    citizen: { name: '시민 🧑', team: 'citizen', guide: '밤에는 다른 친구들과 똑같이 1명을 눌러 정체를 숨기고, 낮에 마피아를 찾으세요!' }
+    mafia: {
+      name: '마피아 🕶️',
+      team: 'mafia',
+      guide: '밤마다 1명을 지목해 공격합니다(여럿이면 다수결). 살아남은 마피아가 시민(비마피아) 수 이상이 되면 승리!'
+    },
+    police: {
+      name: '경찰 👮',
+      team: 'citizen',
+      guide: '밤마다 생존자 1명을 선택해 [선택 확정]을 누르면, 아침이 될 때 마피아 여부를 알려줍니다.'
+    },
+    doctor: {
+      name: '의사 🩺',
+      team: 'citizen',
+      guide: '밤마다 1명을 치료해 마피아 공격을 막습니다. 단, 지난밤에 치료한 친구는 연속으로 살릴 수 없습니다.'
+    },
+    politician: {
+      name: '정치인 🎖️',
+      team: 'citizen',
+      guide: '낮 투표 처형을 1회 방어하고, 투표할 때 2표로 계산됩니다.'
+    },
+    spy: {
+      name: '스파이 🕵️',
+      team: 'mafia',
+      guide: '밤마다 1명의 정확한 직업을 엿봅니다. 경찰 조사에는 마피아가 아닌 것으로 보입니다.'
+    },
+    citizen: {
+      name: '시민 🧑',
+      team: 'citizen',
+      guide: '밤에는 다른 친구들과 똑같이 1명을 눌러 정체를 숨기고, 낮에 함께 마피아를 찾으세요!'
+    }
   };
 
   let db = null;
   let roomRef = null;
   let roomData = null;
-  let timerId = null;
+  let timerIntervalId = null;
   let hideDockTimer = null;
   let lastPhaseKey = '';
   let lastAutoPlayerCount = -1;
+  let isTransitioning = false;
+  let lastProcessedNightKey = '';
+  let personalInvestigationLog = [];
 
   let roleCounts = {
     mafia: 0,
@@ -822,23 +877,27 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) this.ctx = new AC();
       }
-      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
     },
 
     tone(freq, dur = 0.25, type = 'sine', vol = 0.07) {
       if (!this.soundOn) return;
       this.ensureCtx();
       if (!this.ctx) return;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + dur);
+      try {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + dur);
+      } catch (e) {}
     },
 
     sfx(type) {
@@ -888,11 +947,13 @@
 
     say(text) {
       if (!this.ttsOn || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR';
-      u.rate = 1.02;
-      window.speechSynthesis.speak(u);
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ko-KR';
+        u.rate = 1.02;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
     }
   };
 
@@ -924,6 +985,8 @@
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     db = firebase.database();
 
+    startTimerLoop();
+
     const params = new URLSearchParams(window.location.search);
     const r = params.get('room');
     if (r) {
@@ -953,6 +1016,7 @@
     meState.isHost = true;
     meState.myId = 'host_' + Math.random().toString(36).slice(2, 7);
     meState.myName = '방장';
+    personalInvestigationLog = [];
 
     if (!AudioFX.soundOn) toggleAudio();
 
@@ -970,6 +1034,9 @@
         actions: {},
         votes: {},
         guesses: {},
+        lastDoctorTargetId: null,
+        lastSavedName: null,
+        lastNightReport: null,
         lastFirstElimId: null,
         firstElimSaved: false,
         lastNotice: '',
@@ -1045,12 +1112,35 @@
   }
 
   function listenRoom() {
+    roomRef.off();
     roomRef.on('value', (snap) => {
       if (!snap.exists()) return;
       roomData = snap.val();
+      isTransitioning = false;
       restoreMySelections();
+      applyPersonalNightReport();
       render();
     });
+  }
+
+  /* 밤 조사/엿보기 결과를 본인 화면의 역할 카드 기록에 반영 */
+  function applyPersonalNightReport() {
+    const rep = roomData?.lastNightReport;
+    if (!rep || !rep.nightKey || rep.nightKey === lastProcessedNightKey) return;
+    lastProcessedNightKey = rep.nightKey;
+
+    if (rep.police && rep.police[meState.myId]) {
+      const info = rep.police[meState.myId];
+      personalInvestigationLog.push(
+        `👮 ${info.day}일차 밤 조사: [${info.targetName}]님은 ${info.isMafia ? '🚨 마피아입니다!' : '✅ 마피아가 아닙니다.'}`
+      );
+    }
+    if (rep.spy && rep.spy[meState.myId]) {
+      const info = rep.spy[meState.myId];
+      personalInvestigationLog.push(
+        `🕵️ ${info.day}일차 밤 엿보기: [${info.targetName}]님의 직업은 [${info.roleName}]입니다.`
+      );
+    }
   }
 
   /* 재접속 시 제출했던 선택·투표·추리 상태 복원 */
@@ -1247,7 +1337,7 @@
       ? `입장 ${list.length}명`
       : `생존 ${aliveCnt} / ${list.length}명`;
 
-    renderTimer();
+    updateTimerText();
     renderDesks(players);
     renderPlayerControls(players[meState.myId]);
     renderChat(players[meState.myId]);
@@ -1401,6 +1491,9 @@
       if (meState.lockedId) return;
       if (!target.alive) return alert('이미 탈락한 친구는 선택할 수 없습니다.');
       if (phase === 'day_vote' && target.id === me.id) return alert('자기 자신에게는 투표할 수 없습니다.');
+      if (phase === 'night' && me.role === 'doctor' && roomData.lastDoctorTargetId === target.id) {
+        return alert(`🩺 [${target.name}]님은 지난밤에 치료한 대상이라 연속으로 살릴 수 없습니다!`);
+      }
       meState.pickedId = target.id;
       renderDesks(players);
       refreshActionBar();
@@ -1432,7 +1525,18 @@
       const mates = Object.values(roomData.players || {}).filter(x => x.role === 'mafia' && x.id !== me.id).map(x => x.name);
       info += mates.length ? `\n🤝 동료 마피아: ${mates.join(', ')}` : '\n🤝 단독 마피아입니다.';
     }
+    if (me.role === 'doctor' && roomData.lastDoctorTargetId && roomData.players?.[roomData.lastDoctorTargetId]) {
+      info += `\n🚫 어제 살린 대상: ${roomData.players[roomData.lastDoctorTargetId].name} (연속 불가)`;
+    }
     document.getElementById('myRoleGuide').innerText = info;
+
+    const noteBox = document.getElementById('myInvestigationBox');
+    if (personalInvestigationLog.length > 0 && (me.role === 'police' || me.role === 'spy')) {
+      noteBox.classList.remove('hidden');
+      noteBox.innerHTML = `<strong>📋 내 조사 기록</strong><br/>` + personalInvestigationLog.map(line => `• ${esc(line)}`).join('<br/>');
+    } else {
+      noteBox.classList.add('hidden');
+    }
 
     specBar.classList.toggle('hidden', me.alive || phase === 'gameover');
 
@@ -1470,6 +1574,11 @@
 
   function confirmSelection() {
     if (!meState.pickedId) return;
+    const me = roomData.players?.[meState.myId];
+    if (roomData.phase === 'night' && me?.role === 'doctor' && roomData.lastDoctorTargetId === meState.pickedId) {
+      const targetName = roomData.players?.[meState.pickedId]?.name || '해당 친구';
+      return alert(`🩺 [${targetName}]님은 지난밤에 치료한 대상이라 연속으로 살릴 수 없습니다!`);
+    }
     meState.lockedId = meState.pickedId;
     AudioFX.sfx('ok');
     if (roomData.phase === 'night') roomRef.child(`actions/${meState.myId}`).set(meState.lockedId);
@@ -1527,13 +1636,22 @@
   }
 
   function startGame() {
+    if (isTransitioning) return;
+    isTransitioning = true;
+    personalInvestigationLog = [];
+    lastProcessedNightKey = '';
+
     const players = JSON.parse(JSON.stringify(roomData.players || {}));
     const list = Object.values(players);
-    if (list.length < 4) return alert('최소 4명 이상 입장해야 시작할 수 있습니다!');
+    if (list.length < 4) {
+      isTransitioning = false;
+      return alert('최소 4명 이상 입장해야 시작할 수 있습니다!');
+    }
 
     const specialSum =
       roleCounts.mafia + roleCounts.police + roleCounts.doctor + roleCounts.politician + roleCounts.spy;
     if (specialSum > list.length) {
+      isTransitioning = false;
       return alert('배정된 역할 수가 참여 인원보다 많습니다. 인원을 줄여 주세요.');
     }
 
@@ -1574,9 +1692,14 @@
       actions: {},
       votes: {},
       guesses: {},
+      lastDoctorTargetId: null,
+      lastSavedName: null,
+      lastNightReport: null,
       firstElimSaved: false,
       lastNotice: '',
       chatLocked: false
+    }).finally(() => {
+      isTransitioning = false;
     });
 
     pushSys(`🎮 제${gameNum}판이 시작되었습니다! 1일차 밤에는 아무도 탈락하지 않습니다.`);
@@ -1587,7 +1710,7 @@
 
   /* 라운드 진행 & 판정 */
   function checkAutoStep() {
-    if (!roomData) return;
+    if (!roomData || !meState.isHost || isTransitioning) return;
     const phase = roomData.phase;
     const now = Date.now();
     const alive = Object.values(roomData.players || {}).filter(p => p.alive);
@@ -1606,34 +1729,63 @@
   }
 
   function nextPhase() {
+    if (!roomData || !meState.isHost || isTransitioning) return;
     if (roomData.phase === 'night') resolveNight();
     else if (roomData.phase === 'day_talk') startVotePhase();
     else if (roomData.phase === 'day_vote') resolveVote();
   }
 
   function resolveNight() {
+    if (isTransitioning) return;
+    isTransitioning = true;
+
+    const currentDay = Number(roomData.dayCount || 1);
+    const currentGame = Number(roomData.gameNumber || 1);
     const players = JSON.parse(JSON.stringify(roomData.players || {}));
     const acts = roomData.actions || {};
     const alive = Object.values(players).filter(p => p.alive);
+    const prevDoctorTarget = roomData.lastDoctorTargetId || null;
 
+    const policeReport = {};
     alive.filter(p => p.role === 'police').forEach(pol => {
       const tid = acts[pol.id];
-      if (tid && players[tid] && meState.myId === pol.id) {
-        const isM = players[tid].role === 'mafia';
-        setTimeout(() => alert(`👮 [경찰 조사] ${players[tid].name}님은 ${isM ? '🚨 마피아입니다!' : '✅ 마피아가 아닙니다.'}`), 350);
+      if (tid && players[tid]) {
+        policeReport[pol.id] = {
+          day: currentDay,
+          targetName: players[tid].name,
+          isMafia: players[tid].role === 'mafia'
+        };
       }
     });
 
+    const spyReport = {};
     alive.filter(p => p.role === 'spy').forEach(sp => {
       const tid = acts[sp.id];
-      if (tid && players[tid] && meState.myId === sp.id) {
-        const rn = ROLES[players[tid].role]?.name || '시민';
-        setTimeout(() => alert(`🕵️ [스파이 엿보기] ${players[tid].name}님의 직업은 [${rn}]입니다.`), 350);
+      if (tid && players[tid]) {
+        spyReport[sp.id] = {
+          day: currentDay,
+          targetName: players[tid].name,
+          roleName: ROLES[players[tid].role]?.name || '시민 🧑'
+        };
       }
+    });
+
+    const healedSet = new Set();
+    let nextDoctorTarget = null;
+    let savedName = null;
+
+    alive.filter(p => p.role === 'doctor').forEach(d => {
+      const tid = acts[d.id];
+      if (!tid || !players[tid]?.alive) return;
+      if (prevDoctorTarget && tid === prevDoctorTarget) {
+        return;
+      }
+      healedSet.add(tid);
+      nextDoctorTarget = tid;
     });
 
     let notice = '간밤에는 조용히 지나갔습니다.';
-    if (roomData.dayCount === 1) {
+    if (currentDay === 1) {
       Object.values(players).forEach(p => { p.shielded = false; });
       notice = '🌙 1일차 밤 규칙에 따라 아무도 탈락하지 않았습니다!';
     } else {
@@ -1644,53 +1796,74 @@
       });
       const targetId = pickTop(mCount);
 
-      const healedSet = new Set();
-      alive.filter(p => p.role === 'doctor').forEach(d => {
-        if (acts[d.id]) healedSet.add(acts[d.id]);
-      });
-
       if (targetId && players[targetId]) {
         const vic = players[targetId];
         if (vic.shielded) {
-          notice = `🛡️ 마피아가 [${vic.name}]님을 노렸지만, 1일차 보호막으로 무사히 살아났습니다!`;
+          notice = `🛡️ 마피아가 [${vic.name}]님을 노렸지만, 보호막으로 무사히 살아났습니다!`;
+          savedName = vic.name;
         } else if (healedSet.has(targetId)) {
           notice = `🩺 의사의 치료 덕분에 [${vic.name}]님이 살아났습니다!`;
+          savedName = vic.name;
         } else {
           vic.alive = false;
-          notice = `💥 간밤에 마피아의 공격으로 [${vic.name}]님이 탈락했습니다.`;
+          notice = `💥 간밤에 마피아의 다수결 공격으로 [${vic.name}]님이 탈락했습니다.`;
         }
       }
     }
+
+    const nightKey = `${currentGame}_${currentDay}_${Date.now()}`;
 
     if (checkWinner(players)) return;
 
     roomRef.update({
       players,
       actions: {},
+      lastDoctorTargetId: nextDoctorTarget,
+      lastSavedName: savedName,
+      lastNightReport: {
+        nightKey,
+        police: policeReport,
+        spy: spyReport
+      },
       lastNotice: notice,
       phase: 'day_talk',
       timerEnd: Date.now() + 150000
+    }).finally(() => {
+      isTransitioning = false;
     });
-    pushSys(`🌅 ${roomData.dayCount}일차 아침: ${notice}`);
+
+    pushSys(`🌅 ${currentDay}일차 아침: ${notice}`);
   }
 
   function startVotePhase() {
-    if (roomData.dayCount === 1) {
+    if (isTransitioning) return;
+    isTransitioning = true;
+
+    const currentDay = Number(roomData.dayCount || 1);
+    if (currentDay === 1) {
       pushSys('🕊️ 1일차 낮에는 처형 투표 없이 아무도 탈락하지 않고 밤으로 넘어갑니다.');
-      goNight();
+      goNight(true);
       return;
     }
+
     roomRef.update({
       votes: {},
       phase: 'day_vote',
       timerEnd: Date.now() + 40000
+    }).finally(() => {
+      isTransitioning = false;
     });
+
     pushSys('⚖️ 투표 시간입니다! 의심되는 친구를 선택해 주세요.');
   }
 
   function resolveVote() {
-    if (roomData.dayCount === 1) {
-      goNight();
+    if (isTransitioning) return;
+    isTransitioning = true;
+
+    const currentDay = Number(roomData.dayCount || 1);
+    if (currentDay === 1) {
+      goNight(true);
       return;
     }
 
@@ -1711,7 +1884,12 @@
       log.push(`${voter.name}→${players[tid]?.name || '?'}`);
     });
 
+    const tallySummary = Object.entries(tally)
+      .sort((a, b) => b[1] - a[1])
+      .map(([tid, cnt]) => `${players[tid]?.name || '?'}: ${cnt}표`);
+
     if (log.length) pushSys(`🗳️ 투표 내역: ${log.join(', ')}`);
+    if (tallySummary.length) pushSys(`📊 득표 집계: ${tallySummary.join(' / ')}`);
 
     let maxV = 0;
     let tops = [];
@@ -1723,31 +1901,42 @@
     if (tops.length === 1 && maxV > 0) {
       const target = players[tops[0]];
       if (target.shielded) {
-        pushSys(`🛡️ [${target.name}]님은 보호 효과로 처형을 피했습니다!`);
+        pushSys(`🛡️ [${target.name}]님(${maxV}표 최다 득표)은 보호 효과로 처형을 피했습니다!`);
       } else if (target.role === 'politician' && !target.politicianUsed) {
         target.politicianUsed = true;
-        pushSys(`🎖️ [${target.name}]님은 [정치인]이었습니다! 능력으로 1회 처형을 면제받습니다.`);
+        pushSys(`🎖️ [${target.name}]님(${maxV}표 최다 득표)은 [정치인]이었습니다! 능력으로 1회 처형을 면제받습니다.`);
       } else {
         target.alive = false;
         AudioFX.sfx('elim');
-        pushSys(`⚖️ 투표 결과 [${target.name}]님이 탈락했습니다.`);
+        pushSys(`⚖️ 투표 결과 [${target.name}]님(${maxV}표 최다 득표)이 탈락했습니다.`);
       }
+    } else if (tops.length > 1 && maxV > 0) {
+      const tieNames = tops.map(id => players[id]?.name || '?').join(', ');
+      pushSys(`⚖️ 최다 득표(${maxV}표) 동점 [${tieNames}]으로 아무도 탈락하지 않았습니다.`);
     } else {
-      pushSys('⚖️ 동점이거나 기권이 많아 아무도 탈락하지 않았습니다.');
+      pushSys('⚖️ 유효 투표나 기권으로 아무도 탈락하지 않았습니다.');
     }
 
-    roomRef.child('players').set(players);
     if (checkWinner(players)) return;
-    goNight();
+    goNight(true, players);
   }
 
-  function goNight() {
-    roomRef.update({
-      dayCount: (roomData.dayCount || 1) + 1,
+  function goNight(alreadyLocked = false, updatedPlayers = null) {
+    if (!alreadyLocked && isTransitioning) return;
+    isTransitioning = true;
+
+    const nextDay = Number(roomData.dayCount || 1) + 1;
+    const payload = {
+      dayCount: nextDay,
       actions: {},
       votes: {},
       phase: 'night',
       timerEnd: Date.now() + 35000
+    };
+    if (updatedPlayers) payload.players = updatedPlayers;
+
+    roomRef.update(payload).finally(() => {
+      isTransitioning = false;
     });
   }
 
@@ -1765,6 +1954,8 @@
         players,
         winnerText: winMsg,
         phase: 'gameover'
+      }).finally(() => {
+        isTransitioning = false;
       });
       pushSys(winMsg);
       return true;
@@ -1852,6 +2043,7 @@
   }
 
   function pushSys(text) {
+    if (!roomRef) return;
     const k = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
     roomRef.child('chat/' + k).set({ sender: '안내', text, system: true, ts: Date.now() });
   }
@@ -1894,20 +2086,25 @@
     roomRef.child('timerEnd').set(roomData.timerEnd + sec * 1000);
   }
 
-  function renderTimer() {
-    if (timerId) clearInterval(timerId);
-    const draw = () => {
-      const el = document.getElementById('timerDisplay');
-      if (!roomData?.timerEnd || roomData.phase === 'lobby' || roomData.phase === 'gameover') {
-        el.textContent = '--:--';
-        return;
+  function updateTimerText() {
+    const el = document.getElementById('timerDisplay');
+    if (!el) return;
+    if (!roomData?.timerEnd || roomData.phase === 'lobby' || roomData.phase === 'gameover') {
+      el.textContent = '--:--';
+      return;
+    }
+    const left = Math.max(0, Math.ceil((roomData.timerEnd - Date.now()) / 1000));
+    el.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+  }
+
+  function startTimerLoop() {
+    if (timerIntervalId) clearInterval(timerIntervalId);
+    timerIntervalId = setInterval(() => {
+      updateTimerText();
+      if (meState.isHost && roomData?.timerEnd && Date.now() >= roomData.timerEnd) {
+        checkAutoStep();
       }
-      const left = Math.max(0, Math.ceil((roomData.timerEnd - Date.now()) / 1000));
-      el.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
-      if (left === 0 && meState.isHost) checkAutoStep();
-    };
-    draw();
-    timerId = setInterval(draw, 500);
+    }, 500);
   }
 
   function pickTop(map) {
