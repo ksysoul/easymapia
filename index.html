@@ -309,7 +309,7 @@
     }
 
     .desk-cell:hover { border-color: var(--primary); }
-    .desk-cell.empty-slot { border-style: dashed; opacity: 0.5; background: transparent; cursor: default; }
+    .desk-cell.empty-slot { border-style: dashed; opacity: 0.65; background: transparent; }
     .desk-cell.selected { background: var(--desk-selected); border-color: var(--desk-selected-border); transform: translateY(-2px); }
     .desk-cell.dead { background: var(--desk-dead); opacity: 0.65; text-decoration: line-through; }
     .desk-cell.is-me { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
@@ -712,6 +712,7 @@
     myName: '',
     pickedId: null,
     lockedId: null,
+    swapFromSlot: null,
     lastChatAt: 0,
     lastChatMsg: ''
   };
@@ -872,6 +873,7 @@
         dayCount: 0,
         gameNumber: 0,
         timerEnd: 0,
+        seatOrder: [],
         players: {},
         actions: {},
         votes: {},
@@ -956,6 +958,29 @@
       roomData = snap.val();
       render();
     });
+  }
+
+  /* 자리 순서 동기화(기존 자리 유지 + 새 인원 추가) */
+  function buildSeatSlots(players) {
+    const list = Object.values(players);
+    const validIds = new Set(list.map(p => p.id));
+    const totalSlots = Math.max(25, Math.ceil(list.length / 5) * 5);
+
+    let order = Array.isArray(roomData.seatOrder) ? [...roomData.seatOrder] : [];
+    order = order.map(id => (id && validIds.has(id) ? id : null));
+
+    const placed = new Set(order.filter(Boolean));
+    list.forEach(p => {
+      if (!placed.has(p.id)) {
+        const emptyIdx = order.findIndex(x => !x);
+        if (emptyIdx !== -1) order[emptyIdx] = p.id;
+        else order.push(p.id);
+        placed.add(p.id);
+      }
+    });
+
+    while (order.length < totalSlots) order.push(null);
+    return order;
   }
 
   /* 5명 단위 역할 수 실시간 계산 & 수동 추가/삭제 */
@@ -1071,7 +1096,7 @@
     if (phase === 'lobby') {
       title.textContent = `⏳ 대기실 (${list.length}명 입장)`;
       sub.textContent = meState.isHost
-        ? '초대 링크나 QR로 친구들을 부른 뒤 [시작]을 눌러주세요.'
+        ? '초대 링크나 QR로 친구들을 부른 뒤 [시작]을 눌러주세요. (자리 두 개를 차례로 누르면 위치 이동 가능)'
         : '방장이 [시작]을 누르면 게임이 시작됩니다.';
     } else if (phase === 'night') {
       title.textContent = `🌙 ${roomData.dayCount}일차 밤`;
@@ -1109,6 +1134,7 @@
   function handlePhaseEnter(phase, dayCount) {
     meState.pickedId = null;
     meState.lockedId = null;
+    meState.swapFromSlot = null;
 
     if (phase === 'night') {
       AudioFX.sfx('night');
@@ -1141,8 +1167,7 @@
 
   function renderDesks(players) {
     const grid = document.getElementById('deskGrid');
-    const list = Object.values(players);
-    const totalSlots = Math.max(25, Math.ceil(list.length / 5) * 5);
+    const slots = buildSeatSlots(players);
     const phase = roomData.phase;
     const actions = roomData.actions || {};
     const votes = roomData.votes || {};
@@ -1150,21 +1175,28 @@
     const me = players[meState.myId];
 
     grid.innerHTML = '';
-    for (let i = 0; i < totalSlots; i++) {
-      const p = list[i];
+    slots.forEach((pid, slotIdx) => {
+      const p = pid ? players[pid] : null;
       const cell = document.createElement('div');
       cell.className = 'desk-cell';
 
       if (!p) {
         cell.classList.add('empty-slot');
-        cell.innerHTML = `<span class="text-sm">빈 자리</span>`;
+        if (meState.isHost && phase === 'lobby' && meState.swapFromSlot === slotIdx) {
+          cell.classList.add('selected');
+        }
+        cell.innerHTML = `<span class="text-sm">${meState.isHost && phase === 'lobby' ? '빈 자리<br>(자리 이동)' : '빈 자리'}</span>`;
+        cell.onclick = () => onClickDesk(slotIdx, null);
         grid.appendChild(cell);
-        continue;
+        return;
       }
 
       if (!p.alive) cell.classList.add('dead');
       if (p.id === meState.myId) cell.classList.add('is-me');
       if (meState.pickedId === p.id || meState.lockedId === p.id) cell.classList.add('selected');
+      if (meState.isHost && phase === 'lobby' && meState.swapFromSlot === slotIdx) {
+        cell.classList.add('selected');
+      }
 
       let badges = '';
       if (p.shielded) badges += `<span class="badge badge-shield">🛡️ 보호</span>`;
@@ -1183,26 +1215,49 @@
       }
 
       cell.innerHTML = `<div class="desk-name">${esc(p.name)}</div><div class="desk-badges">${badges}</div>`;
-      cell.onclick = () => onClickDesk(p);
+      cell.onclick = () => onClickDesk(slotIdx, p);
       grid.appendChild(cell);
-    }
+    });
   }
 
-  function onClickDesk(target) {
+  function onClickDesk(slotIdx, target) {
     AudioFX.sfx('click');
     const phase = roomData.phase;
-    const me = (roomData.players || {})[meState.myId];
+    const players = roomData.players || {};
 
-    if (phase === 'day_talk') {
-      meState.pickedId = target.id;
-      renderDesks(roomData.players || {});
+    /* 대기실 방장: 자리 두 칸 차례로 클릭해 위치 맞바꾸기 */
+    if (meState.isHost && phase === 'lobby') {
+      const slots = buildSeatSlots(players);
+      if (meState.swapFromSlot === null) {
+        if (!target) return;
+        meState.swapFromSlot = slotIdx;
+        renderDesks(players);
+      } else {
+        if (meState.swapFromSlot !== slotIdx) {
+          const temp = slots[meState.swapFromSlot];
+          slots[meState.swapFromSlot] = slots[slotIdx];
+          slots[slotIdx] = temp;
+          roomRef.child('seatOrder').set(slots);
+        }
+        meState.swapFromSlot = null;
+        renderDesks(players);
+      }
       return;
     }
 
+    if (!target) return;
+
+    if (phase === 'day_talk') {
+      meState.pickedId = target.id;
+      renderDesks(players);
+      return;
+    }
+
+    const me = players[meState.myId];
     if (!me) {
       if (meState.isHost) {
         meState.pickedId = target.id;
-        renderDesks(roomData.players || {});
+        renderDesks(players);
       }
       return;
     }
@@ -1220,7 +1275,7 @@
       if (!target.alive) return alert('이미 탈락한 친구는 선택할 수 없습니다.');
       if (phase === 'day_vote' && target.id === me.id) return alert('자기 자신에게는 투표할 수 없습니다.');
       meState.pickedId = target.id;
-      renderDesks(roomData.players || {});
+      renderDesks(players);
       refreshActionBar();
     }
   }
@@ -1355,6 +1410,7 @@
       return alert('배정된 역할 수가 참여 인원보다 많습니다. 인원을 줄여 주세요.');
     }
 
+    const seatOrder = buildSeatSlots(players);
     const prevFirstElim = roomData.lastFirstElimId || null;
     list.forEach(p => {
       p.alive = true;
@@ -1386,6 +1442,7 @@
       dayCount: 1,
       gameNumber: gameNum,
       timerEnd: Date.now() + 35000,
+      seatOrder,
       players,
       actions: {},
       votes: {},
