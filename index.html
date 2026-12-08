@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>마피아 게임</title>
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <!-- QR 코드 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sub: #f1f5f9;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --desk-bg: #ffffff;
+      --desk-selected: #dbeafe;
+      --desk-selected-border: #2563eb;
+      --desk-dead: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --transition: 0.35s ease;
+    }
+
+    body.night-theme {
+      --bg-main: #0b1120;
+      --bg-card: #162033;
+      --bg-sub: #1e293b;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --desk-bg: #1e293b;
+      --desk-selected: #1e3a8a;
+      --desk-selected-border: #60a5fa;
+      --desk-dead: #0f172a;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      transition: background-color var(--transition), color var(--transition);
+      min-height: 100vh;
+      padding-bottom: 110px;
+    }
+
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 1.2rem;
+    }
+
+    .room-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-warning { background: var(--warning); color: #fff; border-color: var(--warning); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 5px 9px; font-size: 0.8rem; }
+    .btn-mini { padding: 2px 8px; font-size: 0.82rem; border-radius: 6px; }
+
+    .container {
+      max-width: 1040px;
+      margin: 18px auto;
+      padding: 0 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.96rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .col {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .start-hero {
+      text-align: center;
+      padding: 36px 20px;
+    }
+
+    .start-hero h1 {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+
+    .room-code-box {
+      max-width: 340px;
+      margin: 0 auto 18px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .phase-banner {
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 2px solid var(--primary);
+      background: var(--bg-card);
+    }
+
+    .phase-title {
+      font-size: 1.18rem;
+      font-weight: 900;
+    }
+
+    .timer-box {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--primary);
+      background: var(--bg-sub);
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .role-panel-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .extra-options-bar {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .extra-options-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .role-summary-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .role-control-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .role-num {
+      min-width: 22px;
+      text-align: center;
+      color: var(--primary);
+      font-weight: 900;
+    }
+
+    .chalkboard {
+      text-align: center;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 6px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: 2px;
+    }
+
+    .desk-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(92px, 1fr));
+      gap: 8px;
+    }
+
+    .desk-cell {
+      background: var(--desk-bg);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .desk-cell:hover { border-color: var(--primary); }
+    .desk-cell.empty-slot { border-style: dashed; opacity: 0.5; background: transparent; cursor: default; }
+    .desk-cell.selected { background: var(--desk-selected); border-color: var(--desk-selected-border); transform: translateY(-2px); }
+    .desk-cell.dead { background: var(--desk-dead); opacity: 0.65; text-decoration: line-through; }
+    .desk-cell.is-me { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+
+    .desk-name { font-weight: 800; font-size: 0.95rem; word-break: keep-all; }
+    .desk-badges { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; margin-top: 4px; font-size: 0.7rem; }
+
+    .badge {
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+    }
+
+    .badge-shield { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    .badge-done { background: #dbeafe; color: #1e40af; border-color: #60a5fa; }
+    .badge-role { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+    .badge-civ { background: #e0f2fe; color: #075985; border-color: #38bdf8; }
+
+    .chat-box {
+      height: 210px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      background: var(--bg-sub);
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chat-msg {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .chat-msg.system {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    body.night-theme .chat-msg.system {
+      background: #1e3a8a;
+      color: #e0f2fe;
+    }
+
+    .quick-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .chip-btn {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-sub);
+    }
+
+    .secret-role-dock {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      z-index: 60;
+      width: 250px;
+      max-width: calc(100vw - 28px);
+      background: var(--bg-card);
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .secret-role-dock.hidden-content .secret-body {
+      filter: blur(8px);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .center-peek-bar {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 55;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .hidden { display: none !important; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .text-sm { font-size: 0.86rem; color: var(--text-sub); }
+    .text-success { color: var(--success); font-weight: 800; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>🕵️ 마피아 게임</span>
+      <span id="headerRoomBadge" class="room-badge hidden"></span>
+    </div>
+    <div class="header-actions">
+      <button id="btnAudioToggle" class="btn-sm" onclick="toggleAudio()">🔇 소리 꺼짐</button>
+      <button id="btnTTSToggle" class="btn-sm" onclick="toggleTTS()">🗣️ 사회자 음성: OFF</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- 첫 화면: 학생용 이름 입력 또는 방장 방 만들기 -->
+    <div id="viewLanding">
+      <div id="studentJoinCard" class="card hidden">
+        <div class="card-title">🎒 학생 입장 (<span id="joinRoomName" class="text-success"></span>)</div>
+        <div class="row">
+          <div class="col">
+            <input type="text" id="studentNameInput" placeholder="자기 이름을 적어주세요" maxlength="12" onkeydown="if(event.key==='Enter') joinStudent()" />
+          </div>
+          <button class="btn-primary" onclick="joinStudent()">입장하기 🚀</button>
+        </div>
+      </div>
+
+      <div id="hostCreateCard" class="card start-hero">
+        <h1>🕵️ 마피아 게임</h1>
+        <div class="room-code-box">
+          <input type="text" id="roomCodeInput" />
+          <button type="button" onclick="pickFruitRoom()">🎲</button>
+        </div>
+        <button class="btn-primary" style="font-size:1.1rem; padding:12px 28px;" onclick="createRoom()">방 만들기</button>
+      </div>
+    </div>
+
+    <!-- 대기실 & 게임 화면 -->
+    <div id="viewGame" class="hidden">
+
+      <div class="phase-banner">
+        <div>
+          <div id="phaseTitle" class="phase-title">대기실</div>
+          <div id="phaseSub" class="text-sm mt-2"></div>
+        </div>
+        <div class="row">
+          <div id="timerDisplay" class="timer-box">--:--</div>
+          <div id="hostPhaseBtns" class="row hidden">
+            <button class="btn-sm" onclick="addTime(30)">+30초</button>
+            <button class="btn-warning btn-sm" onclick="nextPhase()">다음 단계 ⏭️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 방장 대기실: 링크/QR + 시작 + 시작 아래 실시간 역할 인원 & 추가/삭제 & 추가 역할 옵션 -->
+      <div id="hostLobbyBox" class="card hidden">
+        <div class="card-title">🔗 학생 초대 링크 & QR</div>
+        <div class="row" style="gap:6px;">
+          <input type="text" id="shareLinkInput" readonly />
+          <button class="btn-primary" onclick="copyLink()">복사</button>
+          <button onclick="toggleQr()">QR</button>
+        </div>
+        <div id="qrArea" class="hidden mt-2" style="background:#fff; padding:10px; border-radius:8px; display:inline-block;"></div>
+
+        <div class="row mt-3" style="justify-content:flex-end;">
+          <button class="btn-success" style="font-size:1.1rem; padding:12px 26px;" onclick="startGame()">시작</button>
+        </div>
+
+        <!-- 시작 아래: 5명 단위 실시간 인원 계산 + +/- 추가/삭제 + 정치인/스파이 옵션 -->
+        <div class="role-panel-box">
+          <div class="card-title" style="margin-bottom:4px;">
+            <span>👥 실시간 배정 인원 (5명 단위 자동 계산 · +/- 조절 가능)</span>
+            <span id="liveCountLabel" class="text-success">총 0명</span>
+          </div>
+
+          <div class="extra-options-bar">
+            <label>
+              <input type="checkbox" id="optPolitician" onchange="toggleExtraRole('politician', this.checked)" />
+              추가 역할: 🎖️ 정치인 (투표 2표 · 처형 1회 방어)
+            </label>
+            <label>
+              <input type="checkbox" id="optSpy" onchange="toggleExtraRole('spy', this.checked)" />
+              추가 역할: 🕵️ 스파이 (밤에 직업 엿보기)
+            </label>
+            <button type="button" class="btn-sm" onclick="resetAutoRoles()">↻ 5명 기준 자동 맞추기</button>
+          </div>
+
+          <div class="role-summary-grid">
+            <div class="role-control-chip">
+              <span>🕶️ 마피아</span>
+              <button type="button" class="btn-mini" onclick="adjustRoleCount('mafia', -1)">-</button>
+              <span class="role-num" id="numMafia">0</span>
+              <button type="button" class="btn-mini" onclick="adjustRoleCount('mafia', 1)">+</button>
+            </div>
+            <div class="role-control-chip">
+              <span>👮 경찰</span>
+              <button type="button" class="btn-mini" onclick="adjustRoleCount('police', -1)">-</button>
+              <span class="role-num" id="numPolice">0</span>
+              <button type="button" class="btn-mini" onclick="adjustRoleCount('police', 1)">+</button>
+            </div>
+            <div class="role-control-chip">
+              <span>🩺 의사</span>
+              <button type="button" class="btn-mini" onclick="adjustRoleCount('doctor', -1)">-</button>
+              <span class="role-num" id="numDoctor">0</span>
+              <button type="button" class="btn-mini" onclick="adjustRoleCount('doctor', 1)">+</button>
+            </div>
+            <div class="role-control-chip hidden" id="chipPolitician">
+              <span>🎖️ 정치인</span>
+              <button type="button" class="btn-mini" onclick="adjustRoleCount('politician', -1)">-</button>
+              <span class="role-num" id="numPolitician">0</span>
+              <button type="button" class="btn-mini" onclick="adjustRoleCount('politician', 1)">+</button>
+            </div>
+            <div class="role-control-chip hidden" id="chipSpy">
+              <span>🕵️ 스파이</span>
+              <button type="button" class="btn-mini" onclick="adjustRoleCount('spy', -1)">-</button>
+              <span class="role-num" id="numSpy">0</span>
+              <button type="button" class="btn-mini" onclick="adjustRoleCount('spy', 1)">+</button>
+            </div>
+            <div class="role-control-chip">
+              <span>🧑 시민</span>
+              <span class="role-num" id="numCitizen">0</span>
+            </div>
+          </div>
+          <div id="roleAdjustHint" class="text-sm mt-2"></div>
+        </div>
+      </div>
+
+      <!-- 자리판 & 선택/추리/방장도구 -->
+      <div class="card">
+        <div class="card-title">
+          <span>🏫 자리판</span>
+          <span id="aliveSummary" class="text-sm"></span>
+        </div>
+        <div class="chalkboard">앞 (칠 판)</div>
+        <div id="deskGrid" class="desk-grid"></div>
+
+        <div id="actionBar" class="hidden mt-3" style="background:var(--bg-sub); padding:12px; border-radius:10px; border:2px solid var(--primary);">
+          <div class="row" style="justify-content:space-between;">
+            <div>
+              <div id="actionText" style="font-weight:800;">대상을 선택해 주세요</div>
+              <div class="text-sm">한 번 누른 뒤 [선택 확정]을 눌러주세요.</div>
+            </div>
+            <div class="row">
+              <button id="btnConfirmSel" class="btn-primary" onclick="confirmSelection()" disabled>선택 확정</button>
+              <button id="btnResetSel" class="hidden" onclick="resetSelection()">다시 고르기</button>
+              <button id="btnAbstain" class="hidden" onclick="abstainVote()">기권</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="spectatorBar" class="hidden mt-3" style="background:var(--bg-sub); padding:12px; border-radius:10px; border:1px dashed var(--warning);">
+          <strong>🔍 관전 추리 미션:</strong> 마피아로 의심되는 친구를 자리에서 눌러 예측해 보세요!
+          <span id="guessLabel" class="text-success" style="margin-left:8px;"></span>
+        </div>
+
+        <div id="hostToolsBar" class="hidden mt-3" style="border-top:1px solid var(--border); padding-top:10px;">
+          <div class="row" style="justify-content:space-between;">
+            <span class="text-sm"><strong>방장 도구:</strong></span>
+            <div class="row" style="gap:6px;">
+              <button class="btn-sm" onclick="toggleShieldSelected()">🛡️ 선택 학생 보호</button>
+              <button class="btn-sm" id="btnChatLock" onclick="toggleChatLock()">🔒 채팅 잠금</button>
+              <button class="btn-sm btn-danger" onclick="endGameNow()">게임 종료</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 채팅 & 빠른 멘트 -->
+      <div class="card">
+        <div class="card-title">
+          <span>💬 학급 채팅</span>
+          <span id="chatHint" class="text-sm"></span>
+        </div>
+        <div id="chatBox" class="chat-box"></div>
+        <div class="quick-chips">
+          <button class="chip-btn" onclick="setQuick('저는 시민입니다! 억울해요.')">🙋 결백 어필</button>
+          <button class="chip-btn" onclick="setQuick('[OO]님, 이유가 궁금해요!')">❓ 이유 질문</button>
+          <button class="chip-btn" onclick="setQuick('[OO]님이 수상해 보여요.')">👀 수상 지목</button>
+          <button class="chip-btn" onclick="setQuick('조금 더 이야기 듣고 투표해요.')">✋ 신중 제안</button>
+          <button class="chip-btn" onclick="setQuick('저도 [OO]님 말에 동의해요.')">👍 동의 표현</button>
+        </div>
+        <div class="row" style="gap:6px;">
+          <input type="text" id="chatInput" placeholder="메시지를 입력하세요 (최대 50자)" maxlength="50" onkeydown="if(event.key==='Enter') sendChat()" />
+          <button id="btnSendChat" class="btn-primary" onclick="sendChat()">전송</button>
+        </div>
+      </div>
+
+      <!-- 결과 화면 -->
+      <div id="resultCard" class="card hidden" style="border:2px solid var(--success);">
+        <div class="card-title">
+          <span id="winnerTitle" style="font-size:1.25rem;">🎉 게임 종료!</span>
+          <span id="roundBadge" class="badge"></span>
+        </div>
+        <div id="resultDetail" style="line-height:1.6;"></div>
+        <div id="nextRoundRow" class="hidden row mt-3" style="justify-content:flex-end;">
+          <button class="btn-success" onclick="startGame()">🔁 다음 판 시작</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 내 비밀 역할 도크 -->
+  <div id="secretDock" class="secret-role-dock hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <strong style="font-size:0.85rem;">🔐 내 역할</strong>
+      <button class="btn-sm" style="padding:2px 7px; font-size:0.75rem;" onclick="toggleDockMask()">가리기/보기</button>
+    </div>
+    <div id="secretBody" class="secret-body">
+      <div id="myRoleTitle" style="font-size:1.08rem; font-weight:900; color:var(--primary);">대기 중</div>
+      <div id="myRoleGuide" class="text-sm mt-2" style="line-height:1.45;"></div>
+    </div>
+  </div>
+
+  <div id="peekBtnBox" class="center-peek-bar hidden">
+    <button class="btn-primary" onclick="peekRole(4000)">👁️ 내 역할 4초 확인</button>
+  </div>
+
+  <!-- 안내 모달 -->
+  <div id="noticeModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div id="modalIcon" style="font-size:2.5rem; margin-bottom:8px;">🌙</div>
+      <h2 id="modalHeading" style="margin-bottom:8px;">안내</h2>
+      <p id="modalBody" style="line-height:1.6; color:var(--text-sub); margin-bottom:16px;"></p>
+      <button class="btn-primary" onclick="closeModal()">확인</button>
+    </div>
+  </div>
+
+<script>
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyD-GLAFFdj86zbePwWgXJT-fefMYQahn9Y",
+    authDomain: "mapia-52ed5.firebaseapp.com",
+    databaseURL: "https://mapia-52ed5-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "mapia-52ed5",
+    storageBucket: "mapia-52ed5.firebasestorage.app",
+    messagingSenderId: "753731642776",
+    appId: "1:753731642776:web:c2e8f374a54cb612c577ed",
+    measurementId: "G-09B9VRHVFC"
+  };
+
+  const FRUITS = ['사과','딸기','수박','포도','복숭아','바나나','귤','키위','망고','체리','자두','멜론','배','감','참외','레몬','라임','석류','살구','유자'];
+
+  const ROLES = {
+    mafia: { name: '마피아 🕶️', team: 'mafia', guide: '밤마다 시민 1명을 지목해 공격합니다. 시민 수와 같아지면 승리!' },
+    police: { name: '경찰 👮', team: 'citizen', guide: '밤마다 1명을 조사해 마피아 여부를 확인합니다.' },
+    doctor: { name: '의사 🩺', team: 'citizen', guide: '밤마다 1명을 치료해 마피아의 공격을 막습니다.' },
+    politician: { name: '정치인 🎖️', team: 'citizen', guide: '낮 투표 처형을 1회 방어하고, 투표할 때 2표로 계산됩니다.' },
+    spy: { name: '스파이 🕵️', team: 'mafia', guide: '밤마다 1명의 정확한 직업을 엿봅니다. 경찰 조사에는 시민으로 보입니다.' },
+    citizen: { name: '시민 🧑', team: 'citizen', guide: '밤에는 다른 친구들과 똑같이 1명을 눌러 정체를 숨기고, 낮에 마피아를 찾으세요!' }
+  };
+
+  let db = null;
+  let roomRef = null;
+  let roomData = null;
+  let timerId = null;
+  let hideDockTimer = null;
+  let lastPhaseKey = '';
+  let lastAutoPlayerCount = -1;
+
+  let roleCounts = {
+    mafia: 0,
+    police: 0,
+    doctor: 0,
+    politician: 0,
+    spy: 0
+  };
+
+  const meState = {
+    roomId: '',
+    isHost: false,
+    myId: '',
+    myName: '',
+    pickedId: null,
+    lockedId: null,
+    lastChatAt: 0,
+    lastChatMsg: ''
+  };
+
+  /* 무설치 BGM & 효과음 & 음성 */
+  const AudioFX = {
+    ctx: null,
+    soundOn: false,
+    ttsOn: false,
+    bgmLoop: null,
+    noteIdx: 0,
+
+    ensureCtx() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+
+    tone(freq, dur = 0.25, type = 'sine', vol = 0.07) {
+      if (!this.soundOn) return;
+      this.ensureCtx();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + dur);
+    },
+
+    sfx(type) {
+      if (type === 'click') this.tone(520, 0.08, 'triangle', 0.05);
+      if (type === 'ok') {
+        this.tone(587.33, 0.12, 'sine', 0.08);
+        setTimeout(() => this.tone(880, 0.2, 'sine', 0.08), 110);
+      }
+      if (type === 'night') {
+        this.tone(220, 0.45, 'sine', 0.09);
+        setTimeout(() => this.tone(164.81, 0.65, 'sine', 0.09), 220);
+      }
+      if (type === 'day') {
+        this.tone(440, 0.2, 'triangle', 0.08);
+        setTimeout(() => this.tone(554.37, 0.2, 'triangle', 0.08), 150);
+        setTimeout(() => this.tone(659.25, 0.35, 'triangle', 0.08), 300);
+      }
+      if (type === 'save') {
+        this.tone(523.25, 0.15, 'sine', 0.09);
+        setTimeout(() => this.tone(659.25, 0.15, 'sine', 0.09), 120);
+        setTimeout(() => this.tone(783.99, 0.3, 'sine', 0.09), 240);
+      }
+      if (type === 'elim') {
+        this.tone(146.83, 0.4, 'sawtooth', 0.06);
+      }
+    },
+
+    startBgm(mode = 'day') {
+      this.stopBgm();
+      if (!this.soundOn) return;
+      const daySeq = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
+      const nightSeq = [130.81, 155.56, 196.00, 155.56, 116.54, 146.83, 174.61, 146.83];
+      this.bgmLoop = setInterval(() => {
+        if (!this.soundOn) return;
+        const seq = mode === 'night' ? nightSeq : daySeq;
+        this.tone(seq[this.noteIdx % seq.length], mode === 'night' ? 0.85 : 0.6, 'sine', mode === 'night' ? 0.03 : 0.022);
+        this.noteIdx++;
+      }, mode === 'night' ? 1050 : 850);
+    },
+
+    stopBgm() {
+      if (this.bgmLoop) {
+        clearInterval(this.bgmLoop);
+        this.bgmLoop = null;
+      }
+    },
+
+    say(text) {
+      if (!this.ttsOn || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = 1.02;
+      window.speechSynthesis.speak(u);
+    }
+  };
+
+  function toggleAudio() {
+    AudioFX.soundOn = !AudioFX.soundOn;
+    const btn = document.getElementById('btnAudioToggle');
+    if (AudioFX.soundOn) {
+      AudioFX.ensureCtx();
+      btn.textContent = '🔊 소리 켜짐';
+      btn.classList.add('btn-primary');
+      if (roomData?.phase) AudioFX.startBgm(roomData.phase === 'night' ? 'night' : 'day');
+    } else {
+      AudioFX.stopBgm();
+      btn.textContent = '🔇 소리 꺼짐';
+      btn.classList.remove('btn-primary');
+    }
+  }
+
+  function toggleTTS() {
+    AudioFX.ttsOn = !AudioFX.ttsOn;
+    const btn = document.getElementById('btnTTSToggle');
+    btn.textContent = AudioFX.ttsOn ? '🗣️ 사회자 음성: ON' : '🗣️ 사회자 음성: OFF';
+    btn.classList.toggle('btn-primary', AudioFX.ttsOn);
+  }
+
+  /* 초기화 & 자동 연결 */
+  window.addEventListener('DOMContentLoaded', () => {
+    pickFruitRoom();
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database();
+
+    const params = new URLSearchParams(window.location.search);
+    const r = params.get('room');
+    if (r) {
+      meState.roomId = r;
+      document.getElementById('joinRoomName').textContent = r;
+      document.getElementById('hostCreateCard').classList.add('hidden');
+      document.getElementById('studentJoinCard').classList.remove('hidden');
+
+      const saved = JSON.parse(sessionStorage.getItem('mafia_easy_' + r) || 'null');
+      if (saved?.myId && saved?.myName) {
+        document.getElementById('studentNameInput').value = saved.myName;
+        joinStudent(saved.myId);
+      }
+    }
+  });
+
+  function pickFruitRoom() {
+    const f = FRUITS[Math.floor(Math.random() * FRUITS.length)];
+    const n = String(Math.floor(Math.random() * 90) + 10);
+    document.getElementById('roomCodeInput').value = `${f}-${n}`;
+  }
+
+  async function createRoom() {
+    const roomId = document.getElementById('roomCodeInput').value.trim();
+    if (!roomId) return;
+    meState.roomId = roomId;
+    meState.isHost = true;
+    meState.myId = 'host_' + Math.random().toString(36).slice(2, 7);
+    meState.myName = '방장';
+
+    if (!AudioFX.soundOn) toggleAudio();
+
+    roomRef = db.ref('rooms/' + encodeURIComponent(roomId));
+    const snap = await roomRef.once('value');
+    if (!snap.exists()) {
+      await roomRef.set({
+        roomId,
+        phase: 'lobby',
+        dayCount: 0,
+        gameNumber: 0,
+        timerEnd: 0,
+        players: {},
+        actions: {},
+        votes: {},
+        guesses: {},
+        lastFirstElimId: null,
+        firstElimSaved: false,
+        lastNotice: '',
+        chatLocked: false,
+        chat: {
+          init: { sender: '안내', text: `🎉 [${roomId}] 방이 열렸습니다. 링크나 QR로 친구들을 초대해 주세요!`, system: true, ts: Date.now() }
+        }
+      });
+    }
+
+    const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomId)}`;
+    document.getElementById('shareLinkInput').value = url;
+
+    showGameView();
+    listenRoom();
+  }
+
+  async function joinStudent(reuseId = null) {
+    const name = document.getElementById('studentNameInput').value.trim();
+    if (!name) return alert('이름을 적어주세요!');
+
+    meState.isHost = false;
+    meState.myName = name;
+    meState.myId = reuseId || ('stu_' + Math.random().toString(36).slice(2, 8));
+
+    sessionStorage.setItem('mafia_easy_' + meState.roomId, JSON.stringify({
+      myId: meState.myId,
+      myName: meState.myName
+    }));
+
+    roomRef = db.ref('rooms/' + encodeURIComponent(meState.roomId));
+    const snap = await roomRef.once('value');
+    if (!snap.exists()) return alert('아직 방이 열리지 않았습니다.');
+
+    const data = snap.val();
+    const players = data.players || {};
+    const existing = Object.values(players).find(p => p.name === name);
+
+    if (existing) {
+      meState.myId = existing.id;
+      await roomRef.child(`players/${existing.id}/online`).set(true);
+    } else {
+      if (data.phase !== 'lobby') return alert('이미 게임이 시작되었습니다. 다음 판에 함께해요!');
+      if (Object.keys(players).length >= 40) return alert('최대 40명까지 입장할 수 있습니다.');
+      await roomRef.child('players/' + meState.myId).set({
+        id: meState.myId,
+        name,
+        alive: true,
+        online: true,
+        role: 'citizen',
+        specialCount: 0,
+        shielded: false,
+        politicianUsed: false
+      });
+    }
+
+    db.ref(`rooms/${encodeURIComponent(meState.roomId)}/players/${meState.myId}/online`).onDisconnect().set(false);
+    showGameView();
+    listenRoom();
+  }
+
+  function showGameView() {
+    document.getElementById('viewLanding').classList.add('hidden');
+    document.getElementById('viewGame').classList.remove('hidden');
+    const badge = document.getElementById('headerRoomBadge');
+    badge.textContent = '🍎 ' + meState.roomId;
+    badge.classList.remove('hidden');
+
+    if (meState.isHost) {
+      document.getElementById('hostPhaseBtns').classList.remove('hidden');
+      document.getElementById('hostToolsBar').classList.remove('hidden');
+    }
+  }
+
+  function listenRoom() {
+    roomRef.on('value', (snap) => {
+      if (!snap.exists()) return;
+      roomData = snap.val();
+      render();
+    });
+  }
+
+  /* 5명 단위 역할 수 실시간 계산 & 수동 추가/삭제 */
+  function computeAutoRoles(totalCount) {
+    if (totalCount <= 0) {
+      return { mafia: 0, police: 0, doctor: 0, politician: 0, spy: 0 };
+    }
+    let mafia = 1, police = 1, doctor = 0;
+    if (totalCount <= 5) { mafia = 1; police = 1; doctor = 0; }
+    else if (totalCount <= 10) { mafia = 2; police = 1; doctor = 1; }
+    else if (totalCount <= 15) { mafia = 3; police = 1; doctor = 1; }
+    else if (totalCount <= 20) { mafia = 4; police = 2; doctor = 1; }
+    else if (totalCount <= 25) { mafia = 5; police = 2; doctor = 2; }
+    else if (totalCount <= 30) { mafia = 6; police = 2; doctor = 2; }
+    else if (totalCount <= 35) { mafia = 7; police = 3; doctor = 2; }
+    else { mafia = 8; police = 3; doctor = 2; }
+
+    const usePol = document.getElementById('optPolitician').checked;
+    const useSpy = document.getElementById('optSpy').checked;
+    const politician = (usePol && totalCount >= 6) ? 1 : 0;
+    let spy = (useSpy && totalCount >= 8) ? 1 : 0;
+    if (spy > 0 && mafia > 1) mafia--;
+
+    while (mafia + police + doctor + politician + spy > totalCount) {
+      if (spy > 0) spy = 0;
+      else if (doctor > 0) doctor--;
+      else if (police > 0) police--;
+      else mafia = Math.max(1, mafia - 1);
+    }
+
+    return { mafia, police, doctor, politician, spy };
+  }
+
+  function syncRoleCountsWithPlayers(totalCount, forceAuto = false) {
+    if (forceAuto || totalCount !== lastAutoPlayerCount) {
+      roleCounts = computeAutoRoles(totalCount);
+      lastAutoPlayerCount = totalCount;
+    }
+    refreshRoleChips(totalCount);
+  }
+
+  function resetAutoRoles() {
+    const totalCount = Object.keys(roomData?.players || {}).length;
+    syncRoleCountsWithPlayers(totalCount, true);
+  }
+
+  function toggleExtraRole(roleKey, checked) {
+    const chipId = roleKey === 'politician' ? 'chipPolitician' : 'chipSpy';
+    document.getElementById(chipId).classList.toggle('hidden', !checked);
+    const totalCount = Object.keys(roomData?.players || {}).length;
+    if (checked && roleCounts[roleKey] === 0 && totalCount >= 6) {
+      roleCounts[roleKey] = 1;
+      if (roleKey === 'spy' && roleCounts.mafia > 1) roleCounts.mafia--;
+    } else if (!checked) {
+      roleCounts[roleKey] = 0;
+    }
+    refreshRoleChips(totalCount);
+  }
+
+  function adjustRoleCount(roleKey, delta) {
+    const totalCount = Object.keys(roomData?.players || {}).length;
+    const minVal = roleKey === 'mafia' ? 1 : 0;
+    const nextVal = Math.max(minVal, (roleCounts[roleKey] || 0) + delta);
+    const othersSum = Object.entries(roleCounts)
+      .filter(([k]) => k !== roleKey)
+      .reduce((acc, [, v]) => acc + v, 0);
+
+    if (nextVal + othersSum > totalCount) {
+      alert(`현재 접속 인원(${totalCount}명)을 초과할 수 없습니다.`);
+      return;
+    }
+    roleCounts[roleKey] = nextVal;
+    refreshRoleChips(totalCount);
+  }
+
+  function refreshRoleChips(totalCount) {
+    const specialSum =
+      roleCounts.mafia + roleCounts.police + roleCounts.doctor + roleCounts.politician + roleCounts.spy;
+    const citizenCount = Math.max(0, totalCount - specialSum);
+
+    document.getElementById('liveCountLabel').textContent = `총 ${totalCount}명`;
+    document.getElementById('numMafia').textContent = roleCounts.mafia;
+    document.getElementById('numPolice').textContent = roleCounts.police;
+    document.getElementById('numDoctor').textContent = roleCounts.doctor;
+    document.getElementById('numPolitician').textContent = roleCounts.politician;
+    document.getElementById('numSpy').textContent = roleCounts.spy;
+    document.getElementById('numCitizen').textContent = citizenCount;
+
+    const hintEl = document.getElementById('roleAdjustHint');
+    if (totalCount < 4) {
+      hintEl.textContent = `최소 4명 이상 입장해야 시작할 수 있어요. (현재 ${totalCount}명)`;
+    } else {
+      hintEl.textContent = `특수 ${specialSum}명 + 시민 ${citizenCount}명 = 총 ${totalCount}명 배정 준비 완료`;
+    }
+  }
+
+  function render() {
+    if (!roomData) return;
+    const phase = roomData.phase || 'lobby';
+    const players = roomData.players || {};
+    const list = Object.values(players);
+
+    document.body.classList.toggle('night-theme', phase === 'night');
+
+    const phaseKey = `${roomData.gameNumber}_${roomData.dayCount}_${phase}`;
+    if (lastPhaseKey !== phaseKey) {
+      handlePhaseEnter(phase, roomData.dayCount);
+      lastPhaseKey = phaseKey;
+    }
+
+    const title = document.getElementById('phaseTitle');
+    const sub = document.getElementById('phaseSub');
+    if (phase === 'lobby') {
+      title.textContent = `⏳ 대기실 (${list.length}명 입장)`;
+      sub.textContent = meState.isHost
+        ? '초대 링크나 QR로 친구들을 부른 뒤 [시작]을 눌러주세요.'
+        : '방장이 [시작]을 누르면 게임이 시작됩니다.';
+    } else if (phase === 'night') {
+      title.textContent = `🌙 ${roomData.dayCount}일차 밤`;
+      sub.textContent = '모두 조용히 한 명을 누르고 [선택 확정]을 눌러주세요.';
+    } else if (phase === 'day_talk') {
+      title.textContent = `☀️ ${roomData.dayCount}일차 낮 — 이야기 시간`;
+      sub.textContent = '채팅이나 말로 의심되는 친구를 찾아보세요!';
+    } else if (phase === 'day_vote') {
+      title.textContent = `⚖️ ${roomData.dayCount}일차 낮 — 투표 시간`;
+      sub.textContent = '마피아라고 생각되는 친구 한 명을 선택해 투표하세요.';
+    } else if (phase === 'gameover') {
+      title.textContent = `🏁 게임 종료 — 전체 역할 공개`;
+      sub.textContent = '모든 친구의 정체가 자리판에 공개되었습니다!';
+    }
+
+    document.getElementById('hostLobbyBox').classList.toggle('hidden', !(meState.isHost && phase === 'lobby'));
+    if (meState.isHost && phase === 'lobby') {
+      syncRoleCountsWithPlayers(list.length, false);
+    }
+
+    const aliveCnt = list.filter(p => p.alive).length;
+    document.getElementById('aliveSummary').textContent = phase === 'lobby'
+      ? `입장 ${list.length}명`
+      : `생존 ${aliveCnt} / ${list.length}명`;
+
+    renderTimer();
+    renderDesks(players);
+    renderPlayerControls(players[meState.myId]);
+    renderChat(players[meState.myId]);
+    renderResult(players);
+
+    if (meState.isHost) checkAutoStep();
+  }
+
+  function handlePhaseEnter(phase, dayCount) {
+    meState.pickedId = null;
+    meState.lockedId = null;
+
+    if (phase === 'night') {
+      AudioFX.sfx('night');
+      AudioFX.startBgm('night');
+      if (dayCount === 1) {
+        openModal('🔐', '역할 보안 안내', '왼쪽 아래를 손으로 가려주세요! 3초 뒤에 내 역할이 나타납니다.');
+        setTimeout(() => {
+          closeModal();
+          peekRole(6000);
+        }, 3000);
+      } else {
+        AudioFX.say(`${dayCount}일차 밤이 되었습니다. 한 명을 선택해 주세요.`);
+      }
+    } else if (phase === 'day_talk') {
+      AudioFX.sfx('day');
+      AudioFX.startBgm('day');
+      if (roomData.lastNotice) {
+        if (roomData.lastNotice.includes('살아났') || roomData.lastNotice.includes('보호')) AudioFX.sfx('save');
+        else if (roomData.lastNotice.includes('탈락')) AudioFX.sfx('elim');
+        openModal('🌅', `${dayCount}일차 아침 소식`, roomData.lastNotice);
+        AudioFX.say(roomData.lastNotice);
+      }
+    } else if (phase === 'day_vote') {
+      AudioFX.say('투표 시간입니다. 의심되는 친구를 선택해 주세요.');
+    } else if (phase === 'gameover') {
+      AudioFX.stopBgm();
+      AudioFX.sfx('day');
+    }
+  }
+
+  function renderDesks(players) {
+    const grid = document.getElementById('deskGrid');
+    const list = Object.values(players);
+    const totalSlots = Math.max(25, Math.ceil(list.length / 5) * 5);
+    const phase = roomData.phase;
+    const actions = roomData.actions || {};
+    const votes = roomData.votes || {};
+    const guesses = roomData.guesses || {};
+    const me = players[meState.myId];
+
+    grid.innerHTML = '';
+    for (let i = 0; i < totalSlots; i++) {
+      const p = list[i];
+      const cell = document.createElement('div');
+      cell.className = 'desk-cell';
+
+      if (!p) {
+        cell.classList.add('empty-slot');
+        cell.innerHTML = `<span class="text-sm">빈 자리</span>`;
+        grid.appendChild(cell);
+        continue;
+      }
+
+      if (!p.alive) cell.classList.add('dead');
+      if (p.id === meState.myId) cell.classList.add('is-me');
+      if (meState.pickedId === p.id || meState.lockedId === p.id) cell.classList.add('selected');
+
+      let badges = '';
+      if (p.shielded) badges += `<span class="badge badge-shield">🛡️ 보호</span>`;
+      if (!p.alive && phase !== 'lobby') badges += `<span class="badge">👻 탈락</span>`;
+
+      const showRole = meState.isHost || phase === 'gameover' || (me?.role === 'mafia' && p.role === 'mafia');
+      if (showRole && phase !== 'lobby') {
+        const rm = ROLES[p.role] || ROLES.citizen;
+        badges += `<span class="badge ${rm.team === 'mafia' ? 'badge-role' : 'badge-civ'}">${rm.name}</span>`;
+      }
+
+      if (meState.isHost && phase === 'night' && p.alive && actions[p.id]) badges += `<span class="badge badge-done">완료</span>`;
+      if (meState.isHost && phase === 'day_vote' && p.alive && votes[p.id]) badges += `<span class="badge badge-done">투표함</span>`;
+      if (phase === 'gameover' && guesses[p.id] && players[guesses[p.id]]?.role === 'mafia') {
+        badges += `<span class="badge badge-shield">🏅 추리왕</span>`;
+      }
+
+      cell.innerHTML = `<div class="desk-name">${esc(p.name)}</div><div class="desk-badges">${badges}</div>`;
+      cell.onclick = () => onClickDesk(p);
+      grid.appendChild(cell);
+    }
+  }
+
+  function onClickDesk(target) {
+    AudioFX.sfx('click');
+    const phase = roomData.phase;
+    const me = (roomData.players || {})[meState.myId];
+
+    if (phase === 'day_talk') {
+      meState.pickedId = target.id;
+      renderDesks(roomData.players || {});
+      return;
+    }
+
+    if (!me) {
+      if (meState.isHost) {
+        meState.pickedId = target.id;
+        renderDesks(roomData.players || {});
+      }
+      return;
+    }
+
+    if (!me.alive && (phase === 'night' || phase === 'day_vote')) {
+      if (!target.alive) return alert('이미 탈락한 친구입니다.');
+      roomRef.child(`guesses/${meState.myId}`).set(target.id);
+      document.getElementById('guessLabel').textContent = `현재 예측: ${target.name}`;
+      AudioFX.sfx('ok');
+      return;
+    }
+
+    if ((phase === 'night' || phase === 'day_vote') && me.alive) {
+      if (meState.lockedId) return;
+      if (!target.alive) return alert('이미 탈락한 친구는 선택할 수 없습니다.');
+      if (phase === 'day_vote' && target.id === me.id) return alert('자기 자신에게는 투표할 수 없습니다.');
+      meState.pickedId = target.id;
+      renderDesks(roomData.players || {});
+      refreshActionBar();
+    }
+  }
+
+  function renderPlayerControls(me) {
+    const dock = document.getElementById('secretDock');
+    const peek = document.getElementById('peekBtnBox');
+    const actBar = document.getElementById('actionBar');
+    const specBar = document.getElementById('spectatorBar');
+    const phase = roomData.phase;
+
+    if (!me || phase === 'lobby') {
+      dock.classList.add('hidden');
+      peek.classList.add('hidden');
+      actBar.classList.add('hidden');
+      specBar.classList.add('hidden');
+      return;
+    }
+
+    dock.classList.remove('hidden');
+    peek.classList.remove('hidden');
+
+    const rm = ROLES[me.role] || ROLES.citizen;
+    document.getElementById('myRoleTitle').textContent = rm.name;
+    let info = rm.guide;
+    if (me.role === 'mafia') {
+      const mates = Object.values(roomData.players || {}).filter(x => x.role === 'mafia' && x.id !== me.id).map(x => x.name);
+      info += mates.length ? `\n🤝 동료 마피아: ${mates.join(', ')}` : '\n🤝 단독 마피아입니다.';
+    }
+    document.getElementById('myRoleGuide').innerText = info;
+
+    specBar.classList.toggle('hidden', me.alive || phase === 'gameover');
+
+    if (me.alive && (phase === 'night' || phase === 'day_vote')) {
+      actBar.classList.remove('hidden');
+      document.getElementById('btnAbstain').classList.toggle('hidden', phase !== 'day_vote');
+      refreshActionBar();
+    } else {
+      actBar.classList.add('hidden');
+    }
+  }
+
+  function refreshActionBar() {
+    const players = roomData.players || {};
+    const phase = roomData.phase;
+    const txt = document.getElementById('actionText');
+    const btnOk = document.getElementById('btnConfirmSel');
+    const btnRe = document.getElementById('btnResetSel');
+
+    if (meState.lockedId) {
+      const n = meState.lockedId === 'ABSTAIN' ? '기권' : (players[meState.lockedId]?.name || '완료');
+      txt.textContent = `✅ 확정 완료: [${n}]`;
+      btnOk.disabled = true;
+      btnRe.classList.remove('hidden');
+    } else if (meState.pickedId) {
+      txt.textContent = `👉 선택: [${players[meState.pickedId]?.name || ''}] → [선택 확정]을 누르세요`;
+      btnOk.disabled = false;
+      btnRe.classList.add('hidden');
+    } else {
+      txt.textContent = phase === 'night' ? '🌙 밤에 지목할 친구를 자리에서 눌러주세요' : '⚖️ 투표할 친구를 자리에서 눌러주세요';
+      btnOk.disabled = true;
+      btnRe.classList.add('hidden');
+    }
+  }
+
+  function confirmSelection() {
+    if (!meState.pickedId) return;
+    meState.lockedId = meState.pickedId;
+    AudioFX.sfx('ok');
+    if (roomData.phase === 'night') roomRef.child(`actions/${meState.myId}`).set(meState.lockedId);
+    else if (roomData.phase === 'day_vote') roomRef.child(`votes/${meState.myId}`).set(meState.lockedId);
+    refreshActionBar();
+  }
+
+  function abstainVote() {
+    meState.pickedId = 'ABSTAIN';
+    confirmSelection();
+  }
+
+  function resetSelection() {
+    meState.lockedId = null;
+    if (roomData.phase === 'night') roomRef.child(`actions/${meState.myId}`).remove();
+    else if (roomData.phase === 'day_vote') roomRef.child(`votes/${meState.myId}`).remove();
+    refreshActionBar();
+  }
+
+  function toggleDockMask() {
+    document.getElementById('secretDock').classList.toggle('hidden-content');
+  }
+
+  function peekRole(ms = 4000) {
+    const dock = document.getElementById('secretDock');
+    dock.classList.remove('hidden-content');
+    if (hideDockTimer) clearTimeout(hideDockTimer);
+    hideDockTimer = setTimeout(() => {
+      dock.classList.add('hidden-content');
+    }, ms);
+  }
+
+  /* 가중치 추첨 & 게임 시작 */
+  function weightedPick(pool, count) {
+    const copy = [...pool];
+    const chosen = [];
+    for (let i = 0; i < count && copy.length > 0; i++) {
+      const weights = copy.map(p => {
+        const c = p.specialCount || 0;
+        if (c === 0) return 6;
+        if (c === 1) return 3;
+        return 1;
+      });
+      const totalW = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * totalW;
+      let idx = 0;
+      for (let j = 0; j < copy.length; j++) {
+        r -= weights[j];
+        if (r <= 0) { idx = j; break; }
+      }
+      chosen.push(copy[idx]);
+      copy.splice(idx, 1);
+    }
+    return chosen;
+  }
+
+  function startGame() {
+    const players = JSON.parse(JSON.stringify(roomData.players || {}));
+    const list = Object.values(players);
+    if (list.length < 4) return alert('최소 4명 이상 입장해야 시작할 수 있습니다!');
+
+    const specialSum =
+      roleCounts.mafia + roleCounts.police + roleCounts.doctor + roleCounts.politician + roleCounts.spy;
+    if (specialSum > list.length) {
+      return alert('배정된 역할 수가 참여 인원보다 많습니다. 인원을 줄여 주세요.');
+    }
+
+    const prevFirstElim = roomData.lastFirstElimId || null;
+    list.forEach(p => {
+      p.alive = true;
+      p.role = 'citizen';
+      p.politicianUsed = false;
+      p.shielded = Boolean(prevFirstElim && p.id === prevFirstElim);
+    });
+
+    let rem = [...list];
+    const giveRole = (rKey, cnt) => {
+      const picked = weightedPick(rem, cnt);
+      const pickedIds = new Set(picked.map(x => x.id));
+      picked.forEach(x => {
+        players[x.id].role = rKey;
+        players[x.id].specialCount = (players[x.id].specialCount || 0) + 1;
+      });
+      rem = rem.filter(x => !pickedIds.has(x.id));
+    };
+
+    giveRole('mafia', roleCounts.mafia);
+    giveRole('police', roleCounts.police);
+    giveRole('doctor', roleCounts.doctor);
+    giveRole('politician', roleCounts.politician);
+    giveRole('spy', roleCounts.spy);
+
+    const gameNum = (roomData.gameNumber || 0) + 1;
+    roomRef.update({
+      phase: 'night',
+      dayCount: 1,
+      gameNumber: gameNum,
+      timerEnd: Date.now() + 35000,
+      players,
+      actions: {},
+      votes: {},
+      guesses: {},
+      firstElimSaved: false,
+      lastNotice: '',
+      chatLocked: false
+    });
+
+    pushSys(`🎮 제${gameNum}판이 시작되었습니다! 1일차 밤입니다.`);
+    if (prevFirstElim && players[prevFirstElim]) {
+      pushSys(`🛡️ 직전 판 1일차 탈락자 [${players[prevFirstElim].name}]님에게 첫날 보호막이 적용되었습니다!`);
+    }
+  }
+
+  /* 라운드 진행 & 판정 */
+  function checkAutoStep() {
+    if (!roomData) return;
+    const phase = roomData.phase;
+    const now = Date.now();
+    const alive = Object.values(roomData.players || {}).filter(p => p.alive);
+
+    if (phase === 'night') {
+      const acts = roomData.actions || {};
+      const allActed = alive.length > 0 && alive.every(p => Boolean(acts[p.id]));
+      if (allActed || (roomData.timerEnd && now >= roomData.timerEnd)) resolveNight();
+    } else if (phase === 'day_talk') {
+      if (roomData.timerEnd && now >= roomData.timerEnd) startVotePhase();
+    } else if (phase === 'day_vote') {
+      const vts = roomData.votes || {};
+      const allVoted = alive.length > 0 && alive.every(p => Boolean(vts[p.id]));
+      if (allVoted || (roomData.timerEnd && now >= roomData.timerEnd)) resolveVote();
+    }
+  }
+
+  function nextPhase() {
+    if (roomData.phase === 'night') resolveNight();
+    else if (roomData.phase === 'day_talk') startVotePhase();
+    else if (roomData.phase === 'day_vote') resolveVote();
+  }
+
+  function resolveNight() {
+    const players = JSON.parse(JSON.stringify(roomData.players || {}));
+    const acts = roomData.actions || {};
+    const alive = Object.values(players).filter(p => p.alive);
+
+    const mCount = {};
+    alive.filter(p => p.role === 'mafia').forEach(m => {
+      const tid = acts[m.id];
+      if (tid && players[tid]?.alive) mCount[tid] = (mCount[tid] || 0) + 1;
+    });
+    const targetId = pickTop(mCount);
+
+    const healedSet = new Set();
+    alive.filter(p => p.role === 'doctor').forEach(d => {
+      if (acts[d.id]) healedSet.add(acts[d.id]);
+    });
+
+    alive.filter(p => p.role === 'police').forEach(pol => {
+      const tid = acts[pol.id];
+      if (tid && players[tid] && meState.myId === pol.id) {
+        const isM = players[tid].role === 'mafia';
+        setTimeout(() => alert(`👮 [경찰 조사] ${players[tid].name}님은 ${isM ? '🚨 마피아입니다!' : '✅ 마피아가 아닙니다.'}`), 350);
+      }
+    });
+
+    alive.filter(p => p.role === 'spy').forEach(sp => {
+      const tid = acts[sp.id];
+      if (tid && players[tid] && meState.myId === sp.id) {
+        const rn = ROLES[players[tid].role]?.name || '시민';
+        setTimeout(() => alert(`🕵️ [스파이 엿보기] ${players[tid].name}님의 직업은 [${rn}]입니다.`), 350);
+      }
+    });
+
+    let notice = '간밤에는 조용히 지나갔습니다.';
+    if (targetId && players[targetId]) {
+      const vic = players[targetId];
+      if (vic.shielded) {
+        notice = `🛡️ 마피아가 [${vic.name}]님을 노렸지만, 1일차 보호막으로 무사히 살아났습니다!`;
+      } else if (healedSet.has(targetId)) {
+        notice = `🩺 의사의 치료 덕분에 [${vic.name}]님이 살아났습니다!`;
+      } else {
+        vic.alive = false;
+        notice = `💥 간밤에 마피아의 공격으로 [${vic.name}]님이 탈락했습니다.`;
+        if (roomData.dayCount === 1 && !roomData.firstElimSaved) {
+          roomRef.child('lastFirstElimId').set(vic.id);
+          roomRef.child('firstElimSaved').set(true);
+        }
+      }
+    }
+
+    if (roomData.dayCount === 1) {
+      Object.values(players).forEach(p => { p.shielded = false; });
+    }
+
+    if (checkWinner(players)) return;
+
+    roomRef.update({
+      players,
+      actions: {},
+      lastNotice: notice,
+      phase: 'day_talk',
+      timerEnd: Date.now() + 150000
+    });
+    pushSys(`🌅 ${roomData.dayCount}일차 아침: ${notice}`);
+  }
+
+  function startVotePhase() {
+    if (roomData.dayCount === 1) {
+      pushSys('🕊️ 1일차 탐색 시간에는 처형 투표 없이 바로 밤으로 넘어갑니다.');
+      goNight();
+      return;
+    }
+    roomRef.update({
+      votes: {},
+      phase: 'day_vote',
+      timerEnd: Date.now() + 40000
+    });
+    pushSys('⚖️ 투표 시간입니다! 의심되는 친구를 선택해 주세요.');
+  }
+
+  function resolveVote() {
+    const players = JSON.parse(JSON.stringify(roomData.players || {}));
+    const vts = roomData.votes || {};
+    const tally = {};
+    const log = [];
+
+    Object.entries(vts).forEach(([vid, tid]) => {
+      const voter = players[vid];
+      if (!voter || !voter.alive) return;
+      if (!tid || tid === 'ABSTAIN') {
+        log.push(`${voter.name}→기권`);
+        return;
+      }
+      const w = voter.role === 'politician' ? 2 : 1;
+      tally[tid] = (tally[tid] || 0) + w;
+      log.push(`${voter.name}→${players[tid]?.name || '?'}`);
+    });
+
+    if (log.length) pushSys(`🗳️ 투표 내역: ${log.join(', ')}`);
+
+    let maxV = 0;
+    let tops = [];
+    Object.entries(tally).forEach(([tid, c]) => {
+      if (c > maxV) { maxV = c; tops = [tid]; }
+      else if (c === maxV) tops.push(tid);
+    });
+
+    if (tops.length === 1 && maxV > 0) {
+      const target = players[tops[0]];
+      if (target.shielded) {
+        pushSys(`🛡️ [${target.name}]님은 보호 효과로 처형을 피했습니다!`);
+      } else if (target.role === 'politician' && !target.politicianUsed) {
+        target.politicianUsed = true;
+        pushSys(`🎖️ [${target.name}]님은 [정치인]이었습니다! 능력으로 1회 처형을 면제받습니다.`);
+      } else {
+        target.alive = false;
+        AudioFX.sfx('elim');
+        pushSys(`⚖️ 투표 결과 [${target.name}]님이 탈락했습니다.`);
+        if (roomData.dayCount === 1 && !roomData.firstElimSaved) {
+          roomRef.child('lastFirstElimId').set(target.id);
+          roomRef.child('firstElimSaved').set(true);
+        }
+      }
+    } else {
+      pushSys('⚖️ 동점이거나 기권이 많아 아무도 탈락하지 않았습니다.');
+    }
+
+    roomRef.child('players').set(players);
+    if (checkWinner(players)) return;
+    goNight();
+  }
+
+  function goNight() {
+    roomRef.update({
+      dayCount: (roomData.dayCount || 1) + 1,
+      actions: {},
+      votes: {},
+      phase: 'night',
+      timerEnd: Date.now() + 35000
+    });
+  }
+
+  function checkWinner(players) {
+    const alive = Object.values(players).filter(p => p.alive);
+    const mafiaAlive = alive.filter(p => p.role === 'mafia').length;
+    const nonMafiaAlive = alive.filter(p => p.role !== 'mafia').length;
+
+    let winMsg = '';
+    if (mafiaAlive === 0) winMsg = '🎉 시민 팀 승리! 마피아를 모두 찾아냈습니다!';
+    else if (mafiaAlive >= nonMafiaAlive) winMsg = '🕶️ 마피아 팀 승리! 마피아가 승리했습니다!';
+
+    if (winMsg) {
+      roomRef.update({
+        players,
+        winnerText: winMsg,
+        phase: 'gameover'
+      });
+      pushSys(winMsg);
+      return true;
+    }
+    return false;
+  }
+
+  function renderResult(players) {
+    const card = document.getElementById('resultCard');
+    if (roomData.phase !== 'gameover') {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+    document.getElementById('winnerTitle').textContent = roomData.winnerText || '🎉 게임 종료!';
+    document.getElementById('roundBadge').textContent = `누적 ${roomData.gameNumber || 1}판`;
+
+    const guesses = roomData.guesses || {};
+    const winners = Object.entries(guesses)
+      .filter(([gid, tid]) => players[gid] && players[tid]?.role === 'mafia')
+      .map(([gid]) => players[gid].name);
+
+    document.getElementById('resultDetail').innerHTML = `
+      <p>자리판에서 모든 친구의 실제 역할이 공개되었습니다.</p>
+      <p class="mt-2">🏅 <strong>관전 추리왕:</strong> ${winners.length ? winners.join(', ') : '없음'}</p>
+    `;
+    document.getElementById('nextRoundRow').classList.toggle('hidden', !meState.isHost);
+  }
+
+  /* 채팅 & 빠른 멘트 */
+  function setQuick(tpl) {
+    const targetName = meState.pickedId && roomData?.players?.[meState.pickedId]
+      ? roomData.players[meState.pickedId].name
+      : 'OO';
+    const inp = document.getElementById('chatInput');
+    inp.value = tpl.replace('[OO]', targetName);
+    inp.focus();
+  }
+
+  function renderChat(me) {
+    const box = document.getElementById('chatBox');
+    const msgs = Object.values(roomData.chat || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    box.innerHTML = msgs.map(m => m.system
+      ? `<div class="chat-msg system">${esc(m.text)}</div>`
+      : `<div class="chat-msg"><strong>${esc(m.sender)}:</strong> ${esc(m.text)}</div>`
+    ).join('');
+    box.scrollTop = box.scrollHeight;
+
+    const phase = roomData.phase;
+    const locked = Boolean(roomData.chatLocked);
+    const allowed = meState.isHost || (me && me.alive && (phase === 'lobby' || phase === 'day_talk') && !locked);
+    document.getElementById('chatInput').disabled = !allowed;
+    document.getElementById('btnSendChat').disabled = !allowed;
+    document.getElementById('chatHint').textContent = locked
+      ? '🔒 방장 채팅 잠금'
+      : (allowed ? '🟢 입력 가능 (5초 간격)' : '🔒 발언 시간 아님');
+  }
+
+  function sendChat() {
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+
+    const now = Date.now();
+    if (!meState.isHost) {
+      if (now - meState.lastChatAt < 5000) {
+        return alert(`${Math.ceil((5000 - (now - meState.lastChatAt)) / 1000)}초 뒤에 다시 보낼 수 있어요.`);
+      }
+      if (txt === meState.lastChatMsg) {
+        return alert('같은 말은 연속으로 보낼 수 없어요.');
+      }
+    }
+
+    meState.lastChatAt = now;
+    meState.lastChatMsg = txt;
+    inp.value = '';
+
+    const k = 'c_' + now + '_' + Math.random().toString(36).slice(2, 5);
+    roomRef.child('chat/' + k).set({
+      sender: meState.myName || '방장',
+      text: txt,
+      system: false,
+      ts: now
+    });
+  }
+
+  function pushSys(text) {
+    const k = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+    roomRef.child('chat/' + k).set({ sender: '안내', text, system: true, ts: Date.now() });
+  }
+
+  /* 방장 도구 & 타이머 & 모달 */
+  function toggleShieldSelected() {
+    if (!meState.pickedId) return alert('자리에서 학생을 먼저 선택해 주세요.');
+    const p = roomData.players?.[meState.pickedId];
+    if (!p) return;
+    roomRef.child(`players/${p.id}/shielded`).set(!p.shielded);
+  }
+
+  function toggleChatLock() {
+    const next = !roomData.chatLocked;
+    roomRef.child('chatLocked').set(next);
+    document.getElementById('btnChatLock').textContent = next ? '🔓 채팅 해제' : '🔒 채팅 잠금';
+  }
+
+  function endGameNow() {
+    if (!confirm('게임을 종료하고 역할을 공개할까요?')) return;
+    roomRef.update({ winnerText: '📢 방장이 게임을 종료했습니다.', phase: 'gameover' });
+  }
+
+  function addTime(sec) {
+    if (!roomData.timerEnd) return;
+    roomRef.child('timerEnd').set(roomData.timerEnd + sec * 1000);
+  }
+
+  function renderTimer() {
+    if (timerId) clearInterval(timerId);
+    const draw = () => {
+      const el = document.getElementById('timerDisplay');
+      if (!roomData?.timerEnd || roomData.phase === 'lobby' || roomData.phase === 'gameover') {
+        el.textContent = '--:--';
+        return;
+      }
+      const left = Math.max(0, Math.ceil((roomData.timerEnd - Date.now()) / 1000));
+      el.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+      if (left === 0 && meState.isHost) checkAutoStep();
+    };
+    draw();
+    timerId = setInterval(draw, 500);
+  }
+
+  function pickTop(map) {
+    let max = 0;
+    let tops = [];
+    Object.entries(map).forEach(([id, c]) => {
+      if (c > max) { max = c; tops = [id]; }
+      else if (c === max) tops.push(id);
+    });
+    return tops.length ? tops[Math.floor(Math.random() * tops.length)] : null;
+  }
+
+  function copyLink() {
+    const inp = document.getElementById('shareLinkInput');
+    inp.select();
+    navigator.clipboard?.writeText(inp.value);
+    alert('초대 링크가 복사되었습니다!');
+  }
+
+  function toggleQr() {
+    const area = document.getElementById('qrArea');
+    area.classList.toggle('hidden');
+    if (!area.classList.contains('hidden')) {
+      area.innerHTML = '';
+      new QRCode(area, { text: document.getElementById('shareLinkInput').value, width: 150, height: 150 });
+    }
+  }
+
+  function openModal(icon, heading, body) {
+    document.getElementById('modalIcon').textContent = icon;
+    document.getElementById('modalHeading').textContent = heading;
+    document.getElementById('modalBody').textContent = body;
+    document.getElementById('noticeModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('noticeModal').classList.remove('open');
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
