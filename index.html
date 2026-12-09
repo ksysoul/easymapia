@@ -807,7 +807,7 @@
             <div class="guide-step-title">🧭 큰 흐름 안내</div>
             <div>• <span class="guide-day-text">☀️ 낮:</span> 의견 나누고 <span class="guide-important">마피아 찾아 아웃시킴</span>(투표)</div>
             <div>• <span class="guide-night-text">🌙 밤:</span> <span class="guide-important">마피아가 시민(의사·경찰 등) 찾아 아웃시킴</span></div>
-            <div>• <b>타이머 종료 판정:</b> 설정된 시간이 끝나면(초기·중간 변경 모두 반영) <span class="guide-important">마피아 검거 비율에 맞춰 승패가 자동 결정</span>됩니다!</div>
+            <div>• <b>조기 종료 비율 판정:</b> 방장이 타이머 조기 종료를 누르면 <span class="guide-important">마피아 검거 비율에 맞춰 승패가 판정</span>됩니다!</div>
           </div>
 
           <div id="stepDay1" class="guide-step">
@@ -834,10 +834,10 @@
 
           <div class="guide-step-title mt-3">🏆 승리 조건</div>
           <div class="win-box">
-            <b>🧑 시민 팀 승리:</b> 살아남은 <span class="guide-important">마피아가 0명</span>이 되거나, 타이머가 끝날 때 <span class="guide-important">검거 비율이 목표 이상</span>이면 승리!
+            <b>🧑 시민 팀 승리:</b> 살아남은 <span class="guide-important">마피아가 0명</span>이 되면 승리!
           </div>
           <div class="win-box mafia-win">
-            <b>🕶️ 마피아 팀 승리:</b> 살아남은 마피아 수가 <span class="guide-important">시민(비마피아) 수 이상</span>이 되거나, 타이머 종료 시 <span class="guide-important">검거 비율이 목표에 못 미치면</span> 승리!
+            <b>🕶️ 마피아 팀 승리:</b> 살아남은 마피아 수가 <span class="guide-important">시민(비마피아) 수 이상</span>이 되면 승리!
           </div>
         </div>
       </aside>
@@ -857,7 +857,7 @@
           <div id="heroKicker" class="activity-hero-kicker">📢 현재 진행 활동</div>
           <div id="heroMainTitle" class="activity-hero-main">대기실에서 친구들을 기다리는 중이에요</div>
           <div id="heroTodoText" class="activity-hero-todo">👉 방장이 [시작]을 누르면 역할이 배정됩니다.</div>
-          <div id="heroWinRuleText" class="activity-hero-rule">⏱️ 타이머 종료 시 목표 검거 비율(100%)에 맞춰 승패가 자동 정해집니다.</div>
+          <div id="heroWinRuleText" class="activity-hero-rule">⏱️ 타이머가 끝나면 다음 단계로 자동 진행되며, 조기 종료 시 목표 검거 비율로 승패가 판정됩니다.</div>
         </section>
 
         <div id="voteBlinkBanner" class="vote-blink-banner hidden">
@@ -920,7 +920,7 @@
 
           <div class="role-panel-box">
             <div class="card-title" style="margin-bottom:4px;">
-              <span>👥 실시간 배정 인원 & 타이머 종료 비율 승패 설정</span>
+              <span>👥 실시간 배정 인원 & 조기 종료 비율 승패 설정</span>
               <span id="liveCountLabel" class="text-success">총 0명</span>
             </div>
 
@@ -934,7 +934,7 @@
                 추가 역할: 🕵️ 스파이
               </label>
               <label>
-                🎯 타이머 종료 시 목표 검거 비율:
+                🎯 조기 종료 시 목표 검거 비율:
                 <select id="winCatchRatioSelect" onchange="updateWinCatchRatio(this.value)">
                   <option value="1">100% (전원 검거)</option>
                   <option value="0.67">67% 이상 검거</option>
@@ -1072,10 +1072,10 @@
             </div>
 
             <div class="speech-side-guide">
-              <div><b>📌 발언 & 타이머 종료 승패 안내</b></div>
+              <div><b>📌 발언 & 단계 진행 안내</b></div>
               <div class="mt-2">• <b>발언자만 채팅 입력 가능</b>(발언권 없이 쓰면 경고 안내)</div>
               <div>• 단계마다 <b>최대 2번</b>까지 줄서기 가능 · <b>발언 마침</b> 시 다음 사람 이동</div>
-              <div>• 타이머가 종료될 때(초기·중간 변경 모두 반영) <b>마피아 검거 비율에 따라 승패가 자동 결정</b>됩니다!</div>
+              <div>• 타이머가 끝나면 <b>다음 단계로 자동 이동</b>하며, 방장이 <b>조기 종료</b>를 누르면 검거 비율로 승패가 판정됩니다!</div>
             </div>
           </div>
 
@@ -1311,7 +1311,6 @@
     lastActionSentAt: 0
   };
 
-  /* 방장 탭 전환 & 단발 조회(once) */
   function switchHostTab(tab) {
     if (!meState.isHost) return;
     const isGame = tab === 'game';
@@ -1381,6 +1380,7 @@
       const lastMs = getRoomLastActivityMs(rObj);
       const isStale = lastMs === 0 || (Date.now() - lastMs) >= cutoffMs;
       const isCurrentRoom = meState.roomId === decodedName;
+      const encodedKey = encodeURIComponent(roomKey);
 
       return `
         <div class="room-manage-item">
@@ -1393,11 +1393,26 @@
             </div>
           </div>
           <div class="row" style="gap:6px;">
-            <button type="button" class="btn-sm btn-danger" onclick="deleteRoomByKey('${encodeURIComponent(roomKey)}', '${esc(decodedName)}', ${playerCnt}, ${isCurrentRoom})">🗑️ 삭제</button>
+            <button type="button" class="btn-sm btn-danger del-room-btn"
+              data-encoded-key="${esc(encodedKey)}"
+              data-room-label="${esc(decodedName)}"
+              data-player-cnt="${playerCnt}"
+              data-is-current="${isCurrentRoom ? '1' : '0'}">🗑️ 삭제</button>
           </div>
         </div>
       `;
     }).join('');
+
+    listEl.querySelectorAll('.del-room-btn').forEach(btn => {
+      btn.onclick = () => {
+        deleteRoomByKey(
+          btn.dataset.encodedKey,
+          btn.dataset.roomLabel,
+          Number(btn.dataset.playerCnt || 0),
+          btn.dataset.isCurrent === '1'
+        );
+      };
+    });
   }
 
   async function deleteRoomByKey(encodedKey, roomLabel, playerCnt, isCurrentRoom, skipConfirm = false) {
@@ -1881,7 +1896,7 @@
     if (!meState.isHost || !roomRef) return;
     const val = Number(rawVal ?? document.getElementById('liveWinCatchRatioSelect')?.value ?? document.getElementById('winCatchRatioSelect')?.value ?? 1);
     roomRef.child('winCatchRatio').set(val);
-    pushSysOnce(`ratio_change_${roomData?.gameNumber || 0}_${roomData?.dayCount || 0}_${val}`, `🎯 타이머 종료 시 목표 마피아 검거 비율이 [${Math.round(val * 100)}%]로 설정되었습니다.`);
+    pushSysOnce(`ratio_change_${roomData?.gameNumber || 0}_${roomData?.dayCount || 0}_${val}`, `🎯 조기 종료 시 목표 마피아 검거 비율이 [${Math.round(val * 100)}%]로 설정되었습니다.`);
   }
 
   function refreshRoleChips(totalCount) {
@@ -1937,8 +1952,8 @@
     const pctGoal = Math.round(stats.targetRatio * 100);
     const pctNow = Math.round(stats.rate * 100);
     ruleText.textContent = phase === 'lobby'
-      ? `⏱️ 타이머 종료 비율 규칙: 설정된 타이머가 끝나면 마피아 검거 비율(목표 ${pctGoal}%)에 맞춰 승패가 자동 결정됩니다.`
-      : `⏱️ 마피아 검거 현황: ${stats.caughtMafia}/${stats.totalMafia}명 (${pctNow}%) · 목표 ${pctGoal}% (${stats.metTarget ? '✅ 현재 목표 비율 충족 — 타이머 종료 시 시민 승리' : '❌ 목표 비율 미달'})`;
+      ? `⏱️ 타이머가 끝나면 다음 단계로 진행되며, 조기 종료 시 목표 검거 비율(${pctGoal}%)로 승패가 정해집니다.`
+      : `⏱️ 마피아 검거 현황: ${stats.caughtMafia}/${stats.totalMafia}명 (${pctNow}%) · 조기 종료 목표 ${pctGoal}% (${stats.metTarget ? '✅ 현재 목표 충족' : '❌ 목표 미달'})`;
 
     const alreadyVoted = Boolean(roomData.votes?.[meState.myId]);
     const showVoteBlink = phase === 'day_vote' && me && me.alive && !alreadyVoted;
@@ -2008,6 +2023,8 @@
     const list = Object.values(players);
 
     document.body.classList.toggle('night-theme', phase === 'night');
+    const lockBtn = document.getElementById('btnChatLock');
+    if (lockBtn) lockBtn.textContent = roomData.chatLocked ? '🔓 채팅 해제' : '🔒 채팅 잠금';
 
     const phaseKey = `${roomData.gameNumber}_${roomData.dayCount}_${phase}`;
     if (lastPhaseKey !== phaseKey) {
@@ -2581,7 +2598,7 @@
     });
   }
 
-  function startGame() {
+  async function startGame() {
     if (isTransitioning) return;
     isTransitioning = true;
     personalInvestigationLog = [];
@@ -2590,71 +2607,77 @@
     lastRandomNightTag = '';
     sentNoticeKeys.clear();
 
-    const players = JSON.parse(JSON.stringify(roomData.players || {}));
-    const list = Object.values(players);
-    if (list.length < 4) { isTransitioning = false; return alert('최소 4명 이상 입장해야 시작할 수 있습니다!'); }
+    try {
+      const latestSnap = await roomRef.child('players').once('value');
+      const players = latestSnap.exists() ? JSON.parse(JSON.stringify(latestSnap.val())) : JSON.parse(JSON.stringify(roomData.players || {}));
+      const list = Object.values(players);
+      if (list.length < 4) { isTransitioning = false; return alert('최소 4명 이상 입장해야 시작할 수 있습니다!'); }
 
-    const specialSum = roleCounts.mafia + roleCounts.police + roleCounts.doctor + roleCounts.politician + roleCounts.spy;
-    if (specialSum > list.length) { isTransitioning = false; return alert('배정된 역할 수가 참여 인원보다 많습니다.'); }
+      const specialSum = roleCounts.mafia + roleCounts.police + roleCounts.doctor + roleCounts.politician + roleCounts.spy;
+      if (specialSum > list.length) { isTransitioning = false; return alert('배정된 역할 수가 참여 인원보다 많습니다.'); }
 
-    const seatOrder = buildSeatSlots(players);
-    const prevFirstElim = roomData.lastFirstElimId || null;
-    list.forEach(p => {
-      p.alive = true;
-      p.role = 'citizen';
-      p.politicianUsed = false;
-      p.spotlight = false;
-      p.shielded = Boolean(prevFirstElim && p.id === prevFirstElim);
-    });
-
-    let rem = [...list];
-    const giveRole = (rKey, cnt) => {
-      const picked = weightedPick(rem, cnt);
-      const pickedIds = new Set(picked.map(x => x.id));
-      picked.forEach(x => {
-        players[x.id].role = rKey;
-        players[x.id].specialCount = (players[x.id].specialCount || 0) + 1;
+      const seatOrder = buildSeatSlots(players);
+      const prevFirstElim = roomData.lastFirstElimId || null;
+      list.forEach(p => {
+        p.alive = true;
+        p.role = 'citizen';
+        p.politicianUsed = false;
+        p.spotlight = false;
+        p.shielded = Boolean(prevFirstElim && p.id === prevFirstElim);
       });
-      rem = rem.filter(x => !pickedIds.has(x.id));
-    };
 
-    giveRole('mafia', roleCounts.mafia);
-    giveRole('police', roleCounts.police);
-    giveRole('doctor', roleCounts.doctor);
-    giveRole('politician', roleCounts.politician);
-    giveRole('spy', roleCounts.spy);
+      let rem = [...list];
+      const giveRole = (rKey, cnt) => {
+        const picked = weightedPick(rem, cnt);
+        const pickedIds = new Set(picked.map(x => x.id));
+        picked.forEach(x => {
+          players[x.id].role = rKey;
+          players[x.id].specialCount = (players[x.id].specialCount || 0) + 1;
+        });
+        rem = rem.filter(x => !pickedIds.has(x.id));
+      };
 
-    const gameNum = (roomData.gameNumber || 0) + 1;
-    const ratioVal = Number(document.getElementById('winCatchRatioSelect')?.value || roomData.winCatchRatio || 1);
+      giveRole('mafia', roleCounts.mafia);
+      giveRole('police', roleCounts.police);
+      giveRole('doctor', roleCounts.doctor);
+      giveRole('politician', roleCounts.politician);
+      giveRole('spy', roleCounts.spy);
 
-    roomRef.update({
-      phase: 'night',
-      dayCount: 1,
-      gameNumber: gameNum,
-      winCatchRatio: ratioVal,
-      timerEnd: Date.now() + 35000,
-      pausedRemainingMs: null,
-      seatOrder,
-      players,
-      actions: {},
-      votes: {},
-      guesses: {},
-      mafiaSignals: {},
-      topVotedId: null,
-      revoteUsed: false,
-      lastDefenseWord: '',
-      speakingQueue: [],
-      stageSpeakCounts: {},
-      currentSpeakerId: null,
-      talkClosed: false,
-      nextFirstSpeakerId: null,
-      lastDoctorTargetId: null,
-      lastSavedName: null,
-      lastNightReport: null,
-      lastFirstElimId: null,
-      lastNotice: '',
-      chatLocked: false
-    }).then(() => clearChatForNewStage(`🎮 제${gameNum}판 시작! (목표 검거 비율 ${Math.round(ratioVal * 100)}%)`)).finally(() => { isTransitioning = false; });
+      const gameNum = (roomData.gameNumber || 0) + 1;
+      const ratioVal = Number(document.getElementById('winCatchRatioSelect')?.value || roomData.winCatchRatio || 1);
+
+      await roomRef.update({
+        phase: 'night',
+        dayCount: 1,
+        gameNumber: gameNum,
+        winCatchRatio: ratioVal,
+        timerEnd: Date.now() + 35000,
+        pausedRemainingMs: null,
+        seatOrder,
+        players,
+        actions: {},
+        votes: {},
+        guesses: {},
+        mafiaSignals: {},
+        topVotedId: null,
+        revoteUsed: false,
+        lastDefenseWord: '',
+        speakingQueue: [],
+        stageSpeakCounts: {},
+        currentSpeakerId: null,
+        talkClosed: false,
+        nextFirstSpeakerId: null,
+        lastDoctorTargetId: null,
+        lastSavedName: null,
+        lastNightReport: null,
+        lastFirstElimId: null,
+        lastNotice: '',
+        chatLocked: false
+      });
+      await clearChatForNewStage(`🎮 제${gameNum}판 시작! (조기 종료 목표 검거 비율 ${Math.round(ratioVal * 100)}%)`);
+    } finally {
+      isTransitioning = false;
+    }
   }
 
   function finishByTimerAndRatio(isEarlyManual = false) {
@@ -2697,16 +2720,14 @@
     if (phase === 'night') {
       const acts = roomData.actions || {};
       const allActed = alive.length > 0 && alive.every(p => Boolean(acts[p.id]));
-      if (allActed) resolveNight();
-      else if (roomData.timerEnd && now >= roomData.timerEnd) finishByTimerAndRatio(false);
+      if (allActed || (roomData.timerEnd && now >= roomData.timerEnd)) resolveNight();
     } else if (phase === 'day_talk') {
-      if (roomData.timerEnd && now >= roomData.timerEnd) finishByTimerAndRatio(false);
+      if (roomData.timerEnd && now >= roomData.timerEnd) startVotePhase();
     } else if (phase === 'day_vote') {
       if (roomData.topVotedId && !roomData.revoteUsed) return;
       const vts = roomData.votes || {};
       const allVoted = alive.length > 0 && alive.every(p => Boolean(vts[p.id]));
-      if (allVoted) resolveVote();
-      else if (roomData.timerEnd && now >= roomData.timerEnd) finishByTimerAndRatio(false);
+      if (allVoted || (roomData.timerEnd && now >= roomData.timerEnd)) resolveVote();
     }
   }
 
